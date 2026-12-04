@@ -32,7 +32,6 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 input[type=file]{display:none}.wide{width:100%}
 .note{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 0 0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-.preset{display:flex;gap:7px;flex-wrap:wrap}.preset button{font-size:12px;padding:8px 10px}
 #status{font-size:12px;color:var(--pink);min-height:18px;margin-top:8px}
 footer{text-align:center;color:#938895;font-size:11px;padding:8px 14px 22px}
 @media(max-width:760px){main{grid-template-columns:1fr;padding:10px}.stage{aspect-ratio:4/5;max-height:none}.panel{order:2}header{padding:13px}.controls{grid-template-columns:repeat(2,1fr)}}
@@ -46,14 +45,13 @@ footer{text-align:center;color:#938895;font-size:11px;padding:8px 14px 22px}
   <div id="empty"><div><div class="symbol">💅</div><strong>Prepara tu espacio de trabajo</strong>Activa la cámara o carga una fotografía.<br>Después agrega el diseño que quieres reproducir.</div></div>
   <video id="video" autoplay playsinline muted></video><img id="photo" alt="Fotografía de referencia">
   <img id="overlay" alt="Diseño superpuesto" draggable="false">
-  <svg id="guide" viewBox="0 0 400 500" preserveAspectRatio="none"><path d="M200 145 C145 145 133 190 139 260 C145 350 166 405 200 405 C234 405 255 350 261 260 C267 190 255 145 200 145Z" fill="none" stroke="#f3a8c7" stroke-width="2" stroke-dasharray="7 6"/></svg>
+  <svg id="guide" viewBox="0 0 400 500" preserveAspectRatio="none"><path d="M125 90 Q100 90 100 125 L100 365 Q100 405 140 405 L260 405 Q300 405 300 365 L300 125 Q300 90 275 90Z" fill="none" stroke="#f3a8c7" stroke-width="3" stroke-dasharray="8 6"/></svg>
   <div class="stage-badge" id="modeBadge">Vista de trabajo</div>
  </div>
  <div class="stage-actions">
   <button class="primary" id="cameraBtn">◎ Activar cámara</button>
   <label class="file-btn" for="photoInput">Cargar foto</label><input id="photoInput" type="file" accept="image/*">
   <button id="guideBtn">⌑ Guía de uña</button>
-  <button id="fullscreenBtn">⛶ Pantalla completa</button>
  </div>
  <div id="status" role="status"></div>
  <p class="note">Consejo: coloca el teléfono en un soporte estable, con la cámara apuntando a la uña. La imagen superpuesta sirve como guía visual; no se proyecta físicamente sobre la uña.</p>
@@ -64,7 +62,6 @@ footer{text-align:center;color:#938895;font-size:11px;padding:8px 14px 22px}
  <input id="designInput" type="file" accept="image/*">
  <div class="control"><label>Transparencia <b id="opacityVal">72%</b></label><input id="opacity" type="range" min="10" max="100" value="72"></div>
  <div class="control"><label>Tamaño <b id="sizeVal">42%</b></label><input id="size" type="range" min="10" max="100" value="42"></div>
- <div class="control"><label>Rotación <b id="rotateVal">0°</b></label><input id="rotate" type="range" min="-180" max="180" value="0"></div>
  <h3>Posición y orientación</h3>
  <div class="controls">
   <button id="upBtn">↑ Subir</button><button id="downBtn">↓ Bajar</button>
@@ -74,14 +71,8 @@ footer{text-align:center;color:#938895;font-size:11px;padding:8px 14px 22px}
  <h3>Herramientas rápidas</h3>
  <div class="controls">
   <button id="minusBtn">− Reducir</button><button id="plusBtn">＋ Ampliar</button>
-  <button id="rotateLeft">↶ −15°</button><button id="rotateRight">↷ +15°</button>
   <button id="hideBtn">◉ Mostrar / ocultar</button><button id="resetBtn">↺ Restablecer</button>
  </div>
- <h3>Plantillas de referencia</h3>
- <div class="preset">
-  <button data-preset="almond">Almendra</button><button data-preset="square">Cuadrada</button><button data-preset="coffin">Coffin</button><button data-preset="oval">Ovalada</button>
- </div>
- <p class="note">Las plantillas son contornos orientativos. Ajusta el diseño a cada uña y a la perspectiva de la cámara.</p>
  <div class="row" style="margin-top:15px"><button id="clearBtn">Limpiar diseño</button><button class="primary" id="saveBtn">Guardar captura</button></div>
  <p class="note">La captura guarda lo que ves en el área de trabajo. Si usas cámara, el navegador puede pedir permiso para acceder a ella.</p>
 </aside>
@@ -91,16 +82,15 @@ footer{text-align:center;color:#938895;font-size:11px;padding:8px 14px 22px}
 (() => {
 const $=id=>document.getElementById(id);
 const video=$('video'), photo=$('photo'), overlay=$('overlay'), stage=$('stage');
-let stream=null, photoMode=false, flip=false, hidden=false, dragging=false, start=null, lastPinch=0;
-let x=50,y=50,scale=42,rotation=0;
+let stream=null, photoMode=false, flip=false, hidden=false, dragging=false, start=null;
+let x=50,y=50,scale=42;
 const setStatus=t=>$('status').textContent=t;
 function apply(){
  overlay.style.left=x+'%';overlay.style.top=y+'%';overlay.style.width=scale+'%';
  overlay.style.opacity=$('opacity').value/100;
- overlay.style.transform=`translate(-50%,-50%) rotate(${rotation}deg) scaleX(${flip?-1:1})`;
+ overlay.style.transform=`translate(-50%,-50%) scaleX(${flip?-1:1})`;
  overlay.style.display=overlay.src&&!hidden?'block':'none';
  $('size').value=scale;$('sizeVal').textContent=scale+'%';
- $('rotate').value=rotation;$('rotateVal').textContent=rotation+'°';
  $('opacityVal').textContent=$('opacity').value+'%';
 }
 function setCamera(){
@@ -112,18 +102,21 @@ function setCamera(){
 $('cameraBtn').onclick=setCamera;
 $('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;photo.src=URL.createObjectURL(f);photo.onload=()=>{photo.style.display='block';video.style.display='none';$('empty').style.display='none';photoMode=true;$('modeBadge').textContent='Fotografía';setStatus('Fotografía cargada.');};};
 $('designInput').onchange=e=>{const f=e.target.files[0];if(!f)return;overlay.src=URL.createObjectURL(f);overlay.onload=()=>{hidden=false;apply();setStatus('Diseño listo. Arrástralo con el dedo para colocarlo sobre la uña.');};};
-$('opacity').oninput=apply;$('size').oninput=e=>{scale=+e.target.value;apply();};$('rotate').oninput=e=>{rotation=+e.target.value;apply();};
+$('opacity').oninput=apply;$('size').oninput=e=>{scale=+e.target.value;apply();};
 function move(dx,dy){x=Math.max(0,Math.min(100,x+dx));y=Math.max(0,Math.min(100,y+dy));apply();}
 $('upBtn').onclick=()=>move(0,-2);$('downBtn').onclick=()=>move(0,2);$('leftBtn').onclick=()=>move(-2,0);$('rightBtn').onclick=()=>move(2,0);
 $('flipBtn').onclick=()=>{flip=!flip;apply();};
 $('centerBtn').onclick=()=>{x=50;y=50;apply();};
 $('minusBtn').onclick=()=>{scale=Math.max(10,scale-5);apply();};$('plusBtn').onclick=()=>{scale=Math.min(100,scale+5);apply();};
-$('rotateLeft').onclick=()=>{rotation-=15;apply();};$('rotateRight').onclick=()=>{rotation+=15;apply();};
 $('hideBtn').onclick=()=>{hidden=!hidden;apply();};
-$('resetBtn').onclick=()=>{x=50;y=50;scale=42;rotation=0;flip=false;hidden=false;$('opacity').value=72;apply();};
+$('resetBtn').onclick=()=>{x=50;y=50;scale=42;flip=false;hidden=false;$('opacity').value=72;apply();};
 $('clearBtn').onclick=()=>{overlay.removeAttribute('src');overlay.style.display='none';$('designInput').value='';setStatus('Diseño retirado.');};
-$('guideBtn').onclick=()=>{$('guide').style.display=$('guide').style.display==='block'?'none':'block';};
-$('fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)stage.requestFullscreen?.();else document.exitFullscreen?.();};
+$('guideBtn').onclick=()=>{
+ const g=$('guide');
+ const visible=g.style.display==='block';
+ g.style.display=visible?'none':'block';
+ setStatus(visible?'Guía oculta.':'Guía cuadrada activada.');
+};
 stage.addEventListener('pointerdown',e=>{if(e.target===overlay||e.target===stage){dragging=true;stage.setPointerCapture(e.pointerId);start={px:e.clientX,py:e.clientY,x,y};}});
 stage.addEventListener('pointermove',e=>{if(!dragging||!start)return;const r=stage.getBoundingClientRect();x=Math.max(0,Math.min(100,start.x+(e.clientX-start.px)/r.width*100));y=Math.max(0,Math.min(100,start.y+(e.clientY-start.py)/r.height*100));apply();});
 stage.addEventListener('pointerup',()=>{dragging=false;start=null;});
@@ -137,20 +130,11 @@ $('saveBtn').onclick=()=>{
   else ctx.drawImage(photo,0,0,w,h);
   if(overlay.src&&!hidden){
    const img=overlay, ow=img.naturalWidth,oh=img.naturalHeight,base=Math.min(w,h)*scale/100,iw=base,ih=base*oh/ow;
-   ctx.save();ctx.globalAlpha=$('opacity').value/100;ctx.translate(w*x/100,h*y/100);ctx.rotate(rotation*Math.PI/180);ctx.scale(flip?-1:1,1);ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.restore();
+   ctx.save();ctx.globalAlpha=$('opacity').value/100;ctx.translate(w*x/100,h*y/100);ctx.scale(flip?-1:1,1);ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.restore();
   }
   c.toBlob(blob=>{if(!blob){setStatus('No se pudo generar la captura.');return;}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nailtrace-captura.png';a.click();setStatus('Captura guardada en tu dispositivo.');},'image/png');
  }catch(err){setStatus('El navegador bloqueó la captura. Prueba cargar una fotografía en lugar de usar la cámara.');}
 };
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
- const paths={
- almond:'M200 65 C110 65 95 190 130 330 Q200 465 270 330 C305 190 290 65 200 65Z',
- square:'M125 90 Q100 90 100 125 L100 365 Q100 405 140 405 L260 405 Q300 405 300 365 L300 125 Q300 90 275 90Z',
- coffin:'M130 75 Q100 90 110 160 L135 355 L160 420 L240 420 L265 355 L290 160 Q300 90 270 75Z',
- oval:'M200 65 C105 65 105 180 120 285 C135 385 165 430 200 430 C235 430 265 385 280 285 C295 180 295 65 200 65Z'
- };
- const p=paths[b.dataset.preset];$('guide').innerHTML=`<path d="${p}" fill="none" stroke="#f3a8c7" stroke-width="3" stroke-dasharray="8 6"/>`;$('guide').style.display='block';setStatus('Guía '+b.textContent+' activada.');
-});
 apply();
 })();
 </script>
