@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manicurista Digital — Curso de IA & Herramientas Digitales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            plum: '#2D1622',
+            roseVibrant: '#E83E8C',
+            roseSoft: '#FF75B5',
+            blushLight: '#FFF5F8',
+            blushMid: '#FFE4EE',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #FFF5F8 0%, #FFE4EE 45%, #F8E8FF 100%);
+      color: #2D1622;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Orbes de luz difuminados para efecto cristal */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #FF99C8 0%, transparent 70%);
+      top: -100px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, #F3C6FF 0%, transparent 70%);
+      top: 35%;
+      right: -120px;
+    }
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #FFB3D1 0%, transparent 70%);
+      bottom: -80px;
+      left: 20%;
+    }
+
+    /* Paneles Rose Glassmorphism */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 36px -8px rgba(232, 62, 140, 0.12);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 24px -6px rgba(232, 62, 140, 0.08);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.68);
+      border-color: rgba(232, 62, 140, 0.35);
+      box-shadow: 0 14px 32px -6px rgba(232, 62, 140, 0.16);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #2D1622 10%, #E83E8C 65%, #B833FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Acordeón suave */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+    .accordion-item.active .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-icon {
+      transition: transform 0.3s ease;
+    }
+    .accordion-item.active .accordion-icon {
+      transform: rotate(45deg);
+      background-color: #E83E8C;
+      color: #ffffff;
+      border-color: #E83E8C;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-roseVibrant selection:text-white">
+
+  <!-- Luces de fondo -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 px-4 pt-4">
+    <nav class="max-w-6xl mx-auto glass-panel rounded-2xl px-5 py-3.5 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-roseVibrant to-pink-400 text-white flex items-center justify-center font-display font-bold text-lg shadow-md shadow-pink-500/25">
+          ✦
+        </span>
+        <span class="font-display font-bold text-lg md:text-xl tracking-tight text-plum">
+          Manicurista <span class="text-roseVibrant">Digital</span>
+        </span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm font-semibold text-plum/80">
+        <a href="#app-demo" class="hover:text-roseVibrant transition-colors">App de diseño</a>
+        <a href="#temario" class="hover:text-roseVibrant transition-colors">Plan de Trabajo</a>
+        <a href="#entregables" class="hover:text-roseVibrant transition-colors">Lo que Lograrás</a>
+      </div>
+
+      <button onclick="openModal()" class="px-4 py-2 rounded-xl bg-roseVibrant hover:bg-pink-600 text-white text-sm font-semibold shadow-md shadow-pink-500/25 transition-all cursor-pointer">
+        Quiero Inscribirme
+      </button>
+    </nav>
+  </header>
+
+  <!-- Hero + App Integrada -->
+  <main class="max-w-6xl mx-auto px-4 pt-10 pb-20">
+    <section id="app-demo" class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <!-- Columna Texto -->
+      <div class="lg:col-span-5 space-y-6 text-center lg:text-left">
+        <h1 class="font-display text-4xl sm:text-5xl font-bold leading-[1.1] tracking-tight gradient-text">
+          Lleva tu mesa de uñas al siguiente nivel digital
+        </h1>
+
+        <p class="text-base sm:text-lg text-plum/80 leading-relaxed">
+          Domina la inteligencia artificial, crea tu propia app de diseño, automatiza cotizaciones en PDF y profesionaliza tu marca para atraer más clientas.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+          <a href="#temario" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-roseVibrant to-pink-500 text-white font-semibold shadow-lg shadow-pink-500/30 hover:opacity-95 transition-all">
+            Ver Plan de Trabajo
+          </a>
+        </div>
+
+        <!-- Mini highlights en cristal -->
+        <div class="grid grid-cols-3 gap-3 pt-3">
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-display font-bold text-xl text-roseVibrant">5</div>
+            <div class="text-xs font-medium text-plum/75">Módulos Prácticos</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-display font-bold text-xl text-roseVibrant">100%</div>
+            <div class="text-xs font-medium text-plum/75">Aplicado a Uñas</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="font-display font-bold text-xl text-roseVibrant">IA + Web</div>
+            <div class="text-xs font-medium text-plum/75">Herramientas Reales</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna App de diseño (iframe) -->
+      <div class="lg:col-span-7">
+        <div class="glass-panel rounded-3xl p-3 sm:p-4">
+          <!-- Barra superior del marco -->
+          <div class="flex items-center justify-between px-3 py-2 mb-2.5 rounded-2xl bg-white/60 border border-white/80">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-roseVibrant animate-pulse"></span>
+              <span class="text-xs font-bold tracking-wider uppercase text-plum/80">Diseños faciles</span>
+            </div>
+            <a
+              href="https://gaby-mendozae.github.io/apps-html/nail_p.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-roseVibrant hover:text-pink-700 transition-colors"
+            >
+            </a>
+          </div>
+
+          <!-- Contenedor iframe -->
+          <div class="relative w-full h-[540px] sm:h-[590px] rounded-2xl overflow-hidden bg-white/80 border border-white shadow-inner">
+            <iframe
+              src="https://gaby-mendozae.github.io/apps-html/nail_p.html"
+              title="Diseñador Digital de Uñas - Manicurista Digital"
+              class="w-full h-full border-0"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Plan de Trabajo (5 Módulos Contraídos) -->
+    <section id="temario" class="mt-24 max-w-4xl mx-auto">
+      <div class="text-center mb-10 space-y-2">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-plum">
+          Plan de Trabajo del Curso
+        </h2>
+        <p class="text-sm sm:text-base text-plum/75">
+          Haz clic en cada módulo para explorar los temas que veremos en clase
+        </p>
+      </div>
+
+      <div class="space-y-4" id="modules-container">
+        <!-- Módulo 1 -->
+        <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleModule(this)"
+            class="w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+          >
+            <div class="flex items-center gap-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-pink-200 text-roseVibrant font-display font-bold flex items-center justify-center text-base shadow-sm">
+                01
+              </span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-plum">
+                Inteligencia artificial para manicuristas
+              </h3>
+            </div>
+            <span class="accordion-icon w-8 h-8 shrink-0 rounded-full bg-white/75 border border-pink-200 text-plum flex items-center justify-center font-bold text-lg">
+              +
+            </span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <ul class="px-6 pb-6 pt-1 pl-16 sm:pl-20 space-y-2.5 text-sm sm:text-base text-plum/85">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Creación de marca (nombre, logotipo, colores e identidad visual)</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>IA para crear diseños y propuestas de Nail Art.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>IA para fotografía, mejora imágenes y crea contenido visual.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo 2 -->
+        <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleModule(this)"
+            class="w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+          >
+            <div class="flex items-center gap-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-pink-200 text-roseVibrant font-display font-bold flex items-center justify-center text-base shadow-sm">
+                02
+              </span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-plum">
+                Diseño digital de uñas
+              </h3>
+            </div>
+            <span class="accordion-icon w-8 h-8 shrink-0 rounded-full bg-white/75 border border-pink-200 text-plum flex items-center justify-center font-bold text-lg">
+              +
+            </span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <ul class="px-6 pb-6 pt-1 pl-16 sm:pl-20 space-y-2.5 text-sm sm:text-base text-plum/85">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Genera cotizaciones y comprobantes automáticos en PDF.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>App diseñador digital de uñas.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo 3 -->
+        <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleModule(this)"
+            class="w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+          >
+            <div class="flex items-center gap-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-pink-200 text-roseVibrant font-display font-bold flex items-center justify-center text-base shadow-sm">
+                03
+              </span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-plum">
+                Mi negocio en internet
+              </h3>
+            </div>
+            <span class="accordion-icon w-8 h-8 shrink-0 rounded-full bg-white/75 border border-pink-200 text-plum flex items-center justify-center font-bold text-lg">
+              +
+            </span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <ul class="px-6 pb-6 pt-1 pl-16 sm:pl-20 space-y-2.5 text-sm sm:text-base text-plum/85">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Creación de un sitio web con botón de contacto de WhatsApp.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Presentación de servicios, catálogo de diseños y precios.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo 4 -->
+        <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleModule(this)"
+            class="w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+          >
+            <div class="flex items-center gap-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-pink-200 text-roseVibrant font-display font-bold flex items-center justify-center text-base shadow-sm">
+                04
+              </span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-plum">
+                Marketing digital
+              </h3>
+            </div>
+            <span class="accordion-icon w-8 h-8 shrink-0 rounded-full bg-white/75 border border-pink-200 text-plum flex items-center justify-center font-bold text-lg">
+              +
+            </span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <ul class="px-6 pb-6 pt-1 pl-16 sm:pl-20 space-y-2.5 text-sm sm:text-base text-plum/85">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Instagram profesional, crea publicaciones e historias.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Tarjetas digitales de presentación con código QR.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Promociones y contenido para atraer nuevas clientas.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo 5 -->
+        <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleModule(this)"
+            class="w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+          >
+            <div class="flex items-center gap-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-white/80 border border-pink-200 text-roseVibrant font-display font-bold flex items-center justify-center text-base shadow-sm">
+                05
+              </span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-plum">
+                Números que hacen crecer mi negocio
+              </h3>
+            </div>
+            <span class="accordion-icon w-8 h-8 shrink-0 rounded-full bg-white/75 border border-pink-200 text-plum flex items-center justify-center font-bold text-lg">
+              +
+            </span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <ul class="px-6 pb-6 pt-1 pl-16 sm:pl-20 space-y-2.5 text-sm sm:text-base text-plum/85">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Rentabilidad para el negocio.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Dinámicas y estrategias para vender más.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-roseVibrant font-bold mt-0.5">✦</span>
+                  <span>Programas de recomendaciones y fidelización.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección Lo que tendrás listo al terminar -->
+    <section id="entregables" class="mt-24 max-w-5xl mx-auto">
+      <div class="glass-panel rounded-3xl p-7 sm:p-10">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-plum text-center mb-8">
+          Lo que tendrás listo al terminar el curso
+        </h2>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white/60 border border-white rounded-2xl p-5 flex items-start gap-3.5">
+            <span class="w-8 h-8 shrink-0 rounded-xl bg-pink-100 text-roseVibrant flex items-center justify-center font-bold">✓</span>
+            <div>
+              <h3 class="font-bold text-plum text-base">Identidad de Marca</h3>
+              <p class="text-sm text-plum/75 mt-1">Nombre, logotipo, paleta de colores y estilo visual propio.</p>
+            </div>
+          </div>
+
+          <div class="bg-white/60 border border-white rounded-2xl p-5 flex items-start gap-3.5">
+            <span class="w-8 h-8 shrink-0 rounded-xl bg-pink-100 text-roseVibrant flex items-center justify-center font-bold">✓</span>
+            <div>
+              <h3 class="font-bold text-plum text-base">App Diseñador de Uñas</h3>
+              <p class="text-sm text-plum/75 mt-1">Herramienta interactiva para mostrar propuestas a tus clientas.</p>
+            </div>
+          </div>
+
+          <div class="bg-white/60 border border-white rounded-2xl p-5 flex items-start gap-3.5">
+            <span class="w-8 h-8 shrink-0 rounded-xl bg-pink-100 text-roseVibrant flex items-center justify-center font-bold">✓</span>
+            <div>
+              <h3 class="font-bold text-plum text-base">Cotizador en PDF</h3>
+              <p class="text-sm text-plum/75 mt-1">Generación automática de presupuestos y comprobantes digitales.</p>
+            </div>
+          </div>
+
+          <div class="bg-white/60 border border-white rounded-2xl p-5 flex items-start gap-3.5">
+            <span class="w-8 h-8 shrink-0 rounded-xl bg-pink-100 text-roseVibrant flex items-center justify-center font-bold">✓</span>
+            <div>
+              <h3 class="font-bold text-plum text-base">Sitio Web con WhatsApp</h3>
+              <p class="text-sm text-plum/75 mt-1">Catálogo de servicios, diseños y precios conectado a tu chat.</p>
+            </div>
+          </div>
+
+          <div class="bg-white/60 border border-white rounded-2xl p-5 flex items-start gap-3.5">
+            <span class="w-8 h-8 shrink-0 rounded-xl bg-pink-100 text-roseVibrant flex items-center justify-center font-bold">✓</span>
+            <div>
+              <h3 class="font-bold text-plum text-base">Tarjeta Digital con QR</h3>
+              <p class="text-sm text-plum/75 mt-1">Presentación profesional lista para compartir y atraer clientas.</p>
+            </div>
+          </div>
+
+          <div class="bg-white/60 border border-white rounded-2xl p-5 flex items-start gap-3.5">
+            <span class="w-8 h-8 shrink-0 rounded-xl bg-pink-100 text-roseVibrant flex items-center justify-center font-bold">✓</span>
+            <div>
+              <h3 class="font-bold text-plum text-base">Plan de Rentabilidad</h3>
+              <p class="text-sm text-plum/75 mt-1">Precios rentables y sistema de fidelización para vender más.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Final Grande -->
+    <section class="mt-16 max-w-4xl mx-auto">
+      <div class="glass-panel rounded-3xl p-7 sm:p-10 text-center space-y-5">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-plum">
+          ¿Lista para transformar tu negocio de uñas?
+        </h2>
+        <p class="text-sm sm:text-base text-plum/75 max-w-xl mx-auto">
+          Elige tu área de interés y escríbenos directo por WhatsApp para recibir todos los detalles del curso.
+        </p>
+        <button
+          type="button"
+          onclick="openModal()"
+          class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-roseVibrant to-pink-500 hover:opacity-95 text-white font-display font-bold text-lg shadow-xl shadow-pink-500/30 transition-all cursor-pointer"
+        >
+          ✦ Quiero Inscribirme
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 pb-10">
+    <div class="glass-panel rounded-2xl px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-plum/75">
+      <div class="font-display font-bold text-plum">
+        Manicurista <span class="text-roseVibrant">Digital</span>
+      </div>
+      <div>Innovación, Inteligencia Artificial y Herramientas Digitales para Nail Artists</div>
+    </div>
+  </footer>
+
+  <!-- Modal de Contacto / Inscripción -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum/30 backdrop-blur-sm">
+    <div class="glass-panel bg-white/85 rounded-3xl max-w-md w-full p-6 sm:p-7 relative shadow-2xl">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-pink-100 text-plum hover:bg-roseVibrant hover:text-white flex items-center justify-center font-bold transition-colors cursor-pointer">
+        ✕
+      </button>
+
+      <h3 class="font-display text-2xl font-bold text-plum">
+        Únete a Manicurista Digital
+      </h3>
+      <p class="text-sm text-plum/75 mt-1.5">
+        Déjanos tus datos para enviarte fechas, horarios e información completa del curso.
+      </p>
+
+      <form onsubmit="sendWhatsApp(event)" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-plum/70 mb-1">Tu Nombre</label>
+          <input
+            type="text"
+            id="student-name"
+            required
+            placeholder="Ej. Valeria López"
+            class="w-full px-4 py-3 rounded-xl bg-white/80 border border-pink-200 focus:outline-none focus:border-roseVibrant text-plum text-sm"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-plum/70 mb-1">¿Qué te interesa más aprender?</label>
+          <select
+            id="student-interest"
+            class="w-full px-4 py-3 rounded-xl bg-white/80 border border-pink-200 focus:outline-none focus:border-roseVibrant text-plum text-sm"
+          >
+            <option value="Todo el curso completo">Todo el curso completo</option>
+            <option value="IA para diseños y marca">IA para diseños y marca</option>
+            <option value="App diseñador de uñas y PDF">App diseñador de uñas y PDF</option>
+            <option value="Sitio web y Marketing digital">Sitio web y Marketing digital</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-roseVibrant to-pink-500 text-white font-semibold shadow-lg shadow-pink-500/25 hover:opacity-95 transition-all cursor-pointer"
+        >
+          Solicitar información por WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function toggleModule(button) {
+      const item = button.closest('.accordion-item');
+      item.classList.toggle('active');
+    }
+
+    function openModal() {
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('info-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function sendWhatsApp(e) {
+      e.preventDefault();
+      const name = document.getElementById('student-name').value.trim();
+      const interest = document.getElementById('student-interest').value;
+      // Reemplaza 5210000000000 con tu número real de WhatsApp (código de país + 10 dígitos)
+      const phone = '5210000000000';
+      const message = encodeURIComponent(`Hola, soy ${name}. Me gustaría inscribirme al curso Manicurista Digital (Interés: ${interest}).`);
+      window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+      closeModal();
+    }
+  </script>
+</body>
+</html>
