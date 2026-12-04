@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17131d">
+<title>NailTrace Studio</title>
+<style>
+:root{--bg:#17131d;--panel:#241e2b;--panel2:#302839;--pink:#f3a8c7;--text:#fff8fc;--muted:#c5b8c4;--line:#514354}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:15px 17px 12px;background:#201925;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.3px;font-size:19px}.brand span{color:var(--pink)}.sub{font-size:11px;color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:14px}
+.stage-wrap{min-width:0}.stage{position:relative;width:100%;aspect-ratio:4/5;max-height:72vh;background:#09080b;border:1px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none}
+#video,#photo{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;display:none}
+#video.mirror{transform:scaleX(-1)}
+#overlay{position:absolute;left:50%;top:50%;width:42%;height:auto;max-height:85%;object-fit:contain;transform:translate(-50%,-50%);opacity:.72;transform-origin:center;pointer-events:auto;touch-action:none;user-select:none;filter:drop-shadow(0 1px 2px #0008);display:none}
+#guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;color:var(--muted);background:radial-gradient(ellipse at center,#332638,#100e13)}
+#empty .symbol{font-size:52px;margin-bottom:10px}#empty strong{display:block;color:white;font-size:18px;margin-bottom:6px}
+.stage-badge{position:absolute;top:10px;left:10px;background:#0009;padding:6px 9px;border-radius:20px;font-size:11px;color:white;z-index:3}
+.stage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;align-self:start}
+h2{font-size:15px;margin:0 0 12px}h3{font-size:13px;margin:17px 0 9px;color:var(--pink)}
+button,.file-btn,select{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 12px;font:inherit;cursor:pointer}
+button.primary{background:var(--pink);color:#281723;border-color:var(--pink);font-weight:750}
+button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.controls button{font-size:13px}
+.control{margin:12px 0}.control label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--pink)}
+input[type=file]{display:none}.wide{width:100%}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 0 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.preset{display:flex;gap:7px;flex-wrap:wrap}.preset button{font-size:12px;padding:8px 10px}
+#status{font-size:12px;color:var(--pink);min-height:18px;margin-top:8px}
+footer{text-align:center;color:#938895;font-size:11px;padding:8px 14px 22px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:10px}.stage{aspect-ratio:4/5;max-height:none}.panel{order:2}header{padding:13px}.controls{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Nail<span>Trace</span> Studio</div><div class="sub">Asistente visual para diseños de uñas</div></div><div class="sub">EDICIÓN 1.0</div></header>
+<main>
+<section class="stage-wrap">
+ <div class="stage" id="stage">
+  <div id="empty"><div><div class="symbol">💅</div><strong>Prepara tu espacio de trabajo</strong>Activa la cámara o carga una fotografía.<br>Después agrega el diseño que quieres reproducir.</div></div>
+  <video id="video" autoplay playsinline muted></video><img id="photo" alt="Fotografía de referencia">
+  <img id="overlay" alt="Diseño superpuesto" draggable="false">
+  <svg id="guide" viewBox="0 0 400 500" preserveAspectRatio="none"><path d="M200 145 C145 145 133 190 139 260 C145 350 166 405 200 405 C234 405 255 350 261 260 C267 190 255 145 200 145Z" fill="none" stroke="#f3a8c7" stroke-width="2" stroke-dasharray="7 6"/></svg>
+  <div class="stage-badge" id="modeBadge">Vista de trabajo</div>
+ </div>
+ <div class="stage-actions">
+  <button class="primary" id="cameraBtn">◎ Activar cámara</button>
+  <label class="file-btn" for="photoInput">Cargar foto</label><input id="photoInput" type="file" accept="image/*">
+  <button id="guideBtn">⌑ Guía de uña</button>
+  <button id="fullscreenBtn">⛶ Pantalla completa</button>
+ </div>
+ <div id="status" role="status"></div>
+ <p class="note">Consejo: coloca el teléfono en un soporte estable, con la cámara apuntando a la uña. La imagen superpuesta sirve como guía visual; no se proyecta físicamente sobre la uña.</p>
+</section>
+<aside class="panel">
+ <h2>Tu mesa de diseño</h2>
+ <label class="file-btn wide" style="display:block;text-align:center" for="designInput">＋ Importar diseño (PNG/JPG)</label>
+ <input id="designInput" type="file" accept="image/*">
+ <div class="control"><label>Transparencia <b id="opacityVal">72%</b></label><input id="opacity" type="range" min="10" max="100" value="72"></div>
+ <div class="control"><label>Tamaño <b id="sizeVal">42%</b></label><input id="size" type="range" min="10" max="100" value="42"></div>
+ <div class="control"><label>Rotación <b id="rotateVal">0°</b></label><input id="rotate" type="range" min="-180" max="180" value="0"></div>
+ <h3>Posición y orientación</h3>
+ <div class="controls">
+  <button id="upBtn">↑ Subir</button><button id="downBtn">↓ Bajar</button>
+  <button id="leftBtn">← Izquierda</button><button id="rightBtn">→ Derecha</button>
+  <button id="flipBtn">⇋ Voltear</button><button id="centerBtn">◎ Centrar</button>
+ </div>
+ <h3>Herramientas rápidas</h3>
+ <div class="controls">
+  <button id="minusBtn">− Reducir</button><button id="plusBtn">＋ Ampliar</button>
+  <button id="rotateLeft">↶ −15°</button><button id="rotateRight">↷ +15°</button>
+  <button id="hideBtn">◉ Mostrar / ocultar</button><button id="resetBtn">↺ Restablecer</button>
+ </div>
+ <h3>Plantillas de referencia</h3>
+ <div class="preset">
+  <button data-preset="almond">Almendra</button><button data-preset="square">Cuadrada</button><button data-preset="coffin">Coffin</button><button data-preset="oval">Ovalada</button>
+ </div>
+ <p class="note">Las plantillas son contornos orientativos. Ajusta el diseño a cada uña y a la perspectiva de la cámara.</p>
+ <div class="row" style="margin-top:15px"><button id="clearBtn">Limpiar diseño</button><button class="primary" id="saveBtn">Guardar captura</button></div>
+ <p class="note">La captura guarda lo que ves en el área de trabajo. Si usas cámara, el navegador puede pedir permiso para acceder a ella.</p>
+</aside>
+</main>
+<footer>NailTrace Studio · Herramienta de apoyo para profesionales de manicura</footer>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const video=$('video'), photo=$('photo'), overlay=$('overlay'), stage=$('stage');
+let stream=null, photoMode=false, flip=false, hidden=false, dragging=false, start=null, lastPinch=0;
+let x=50,y=50,scale=42,rotation=0;
+const setStatus=t=>$('status').textContent=t;
+function apply(){
+ overlay.style.left=x+'%';overlay.style.top=y+'%';overlay.style.width=scale+'%';
+ overlay.style.opacity=$('opacity').value/100;
+ overlay.style.transform=`translate(-50%,-50%) rotate(${rotation}deg) scaleX(${flip?-1:1})`;
+ overlay.style.display=overlay.src&&!hidden?'block':'none';
+ $('size').value=scale;$('sizeVal').textContent=scale+'%';
+ $('rotate').value=rotation;$('rotateVal').textContent=rotation+'°';
+ $('opacityVal').textContent=$('opacity').value+'%';
+}
+function setCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){setStatus('Tu navegador no permite abrir la cámara. Prueba con Chrome y una conexión HTTPS.');return;}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(s=>{
+  if(stream)stream.getTracks().forEach(t=>t.stop());stream=s;video.srcObject=s;video.style.display='block';photo.style.display='none';$('empty').style.display='none';video.classList.remove('mirror');photoMode=false;$('modeBadge').textContent='Cámara en vivo';setStatus('Cámara activada. Coloca la uña dentro del área de trabajo.');
+ }).catch(e=>setStatus('No se pudo abrir la cámara: concede el permiso en tu navegador o carga una foto.'));
+}
+$('cameraBtn').onclick=setCamera;
+$('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;photo.src=URL.createObjectURL(f);photo.onload=()=>{photo.style.display='block';video.style.display='none';$('empty').style.display='none';photoMode=true;$('modeBadge').textContent='Fotografía';setStatus('Fotografía cargada.');};};
+$('designInput').onchange=e=>{const f=e.target.files[0];if(!f)return;overlay.src=URL.createObjectURL(f);overlay.onload=()=>{hidden=false;apply();setStatus('Diseño listo. Arrástralo con el dedo para colocarlo sobre la uña.');};};
+$('opacity').oninput=apply;$('size').oninput=e=>{scale=+e.target.value;apply();};$('rotate').oninput=e=>{rotation=+e.target.value;apply();};
+function move(dx,dy){x=Math.max(0,Math.min(100,x+dx));y=Math.max(0,Math.min(100,y+dy));apply();}
+$('upBtn').onclick=()=>move(0,-2);$('downBtn').onclick=()=>move(0,2);$('leftBtn').onclick=()=>move(-2,0);$('rightBtn').onclick=()=>move(2,0);
+$('flipBtn').onclick=()=>{flip=!flip;apply();};
+$('centerBtn').onclick=()=>{x=50;y=50;apply();};
+$('minusBtn').onclick=()=>{scale=Math.max(10,scale-5);apply();};$('plusBtn').onclick=()=>{scale=Math.min(100,scale+5);apply();};
+$('rotateLeft').onclick=()=>{rotation-=15;apply();};$('rotateRight').onclick=()=>{rotation+=15;apply();};
+$('hideBtn').onclick=()=>{hidden=!hidden;apply();};
+$('resetBtn').onclick=()=>{x=50;y=50;scale=42;rotation=0;flip=false;hidden=false;$('opacity').value=72;apply();};
+$('clearBtn').onclick=()=>{overlay.removeAttribute('src');overlay.style.display='none';$('designInput').value='';setStatus('Diseño retirado.');};
+$('guideBtn').onclick=()=>{$('guide').style.display=$('guide').style.display==='block'?'none':'block';};
+$('fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)stage.requestFullscreen?.();else document.exitFullscreen?.();};
+stage.addEventListener('pointerdown',e=>{if(e.target===overlay||e.target===stage){dragging=true;stage.setPointerCapture(e.pointerId);start={px:e.clientX,py:e.clientY,x,y};}});
+stage.addEventListener('pointermove',e=>{if(!dragging||!start)return;const r=stage.getBoundingClientRect();x=Math.max(0,Math.min(100,start.x+(e.clientX-start.px)/r.width*100));y=Math.max(0,Math.min(100,start.y+(e.clientY-start.py)/r.height*100));apply();});
+stage.addEventListener('pointerup',()=>{dragging=false;start=null;});
+stage.addEventListener('wheel',e=>{if(!overlay.src)return;e.preventDefault();scale=Math.max(10,Math.min(100,scale+(e.deltaY<0?2:-2)));apply();},{passive:false});
+$('saveBtn').onclick=()=>{
+ const w=800,h=1000,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
+ const bg=photoMode?photo:video;
+ if(bg===video&&video.readyState<2){setStatus('Activa la cámara o carga una foto antes de guardar.');return;}
+ try{
+  if(bg===video){ctx.save();if(video.classList.contains('mirror')){ctx.translate(w,0);ctx.scale(-1,1);}ctx.drawImage(video,0,0,w,h);ctx.restore();}
+  else ctx.drawImage(photo,0,0,w,h);
+  if(overlay.src&&!hidden){
+   const img=overlay, ow=img.naturalWidth,oh=img.naturalHeight,base=Math.min(w,h)*scale/100,iw=base,ih=base*oh/ow;
+   ctx.save();ctx.globalAlpha=$('opacity').value/100;ctx.translate(w*x/100,h*y/100);ctx.rotate(rotation*Math.PI/180);ctx.scale(flip?-1:1,1);ctx.drawImage(img,-iw/2,-ih/2,iw,ih);ctx.restore();
+  }
+  c.toBlob(blob=>{if(!blob){setStatus('No se pudo generar la captura.');return;}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nailtrace-captura.png';a.click();setStatus('Captura guardada en tu dispositivo.');},'image/png');
+ }catch(err){setStatus('El navegador bloqueó la captura. Prueba cargar una fotografía en lugar de usar la cámara.');}
+};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+ const paths={
+ almond:'M200 65 C110 65 95 190 130 330 Q200 465 270 330 C305 190 290 65 200 65Z',
+ square:'M125 90 Q100 90 100 125 L100 365 Q100 405 140 405 L260 405 Q300 405 300 365 L300 125 Q300 90 275 90Z',
+ coffin:'M130 75 Q100 90 110 160 L135 355 L160 420 L240 420 L265 355 L290 160 Q300 90 270 75Z',
+ oval:'M200 65 C105 65 105 180 120 285 C135 385 165 430 200 430 C235 430 265 385 280 285 C295 180 295 65 200 65Z'
+ };
+ const p=paths[b.dataset.preset];$('guide').innerHTML=`<path d="${p}" fill="none" stroke="#f3a8c7" stroke-width="3" stroke-dasharray="8 6"/>`;$('guide').style.display='block';setStatus('Guía '+b.textContent+' activada.');
+});
+apply();
+})();
+</script>
+</body></html>
