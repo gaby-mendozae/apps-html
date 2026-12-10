@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aventura de Fracciones: ¡De Rebanadas a Decimales!</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES Y ESTILOS BASE (DISEÑO DE VIDEOJUEGO EDUCATIVO MODERNO)
+       ========================================================================== */
+    :root {
+      --bg-sky-top: #7dd3fc;
+      --bg-sky-bottom: #fef08a;
+      --jungle-green: #22c55e;
+      --jungle-dark: #15803d;
+      --stone-light: #f5f5f4;
+      --stone-mid: #d6d3d1;
+      --stone-dark: #57534e;
+      --wood-light: #f59e0b;
+      --wood-dark: #b45309;
+      --accent-orange: #f97316;
+      --accent-purple: #8b5cf6;
+      --accent-pink: #ec4899;
+      --accent-blue: #0ea5e9;
+      --text-dark: #1c1917;
+      --card-shadow: 0 10px 0 rgba(0, 0, 0, 0.15), 0 15px 25px rgba(0, 0, 0, 0.12);
+      --btn-shadow: 0 6px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, #bae6fd 55%, var(--bg-sky-bottom) 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Decoración de fondo prehistórico (nubes, montañas y hojas SVG) */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Canvas para confeti y partículas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR (HUD DEL VIDEOJUEGO: NIVELES, ESTRELLAS Y AUDIO)
+       ========================================================================== */
+    .hud-header {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid #e7e5e4;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      box-shadow: 0 4px 0 #9a3412;
+      letter-spacing: 0.3px;
+    }
+
+    /* Mapa de niveles en la barra superior */
+    .level-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px;
+      scrollbar-width: none;
+    }
+    .level-pills::-webkit-scrollbar { display: none; }
+
+    .level-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid #d6d3d1;
+      background: #f5f5f4;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #78716c;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .level-pill.active {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: #0369a1;
+      color: white;
+      transform: scale(1.14);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.4);
+    }
+
+    .level-pill.completed {
+      background: linear-gradient(135deg, #4ade80, #16a34a);
+      border-color: #15803d;
+      color: white;
+    }
+
+    .level-pill.completed::after {
+      content: '★';
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      font-size: 12px;
+      color: #facc15;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-counter {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef9c3;
+      border: 3px solid #facc15;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #854d0e;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: #f5f5f4;
+      border-bottom: 4px solid #d6d3d1;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+    }
+    .icon-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .icon-btn.muted {
+      opacity: 0.5;
+      background: #fee2e2;
+    }
+
+    .fullscreen-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-bottom: 4px solid #075985;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .fullscreen-btn:hover { filter: brightness(1.06); }
+    .fullscreen-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .fullscreen-btn.is-fullscreen {
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      border-bottom-color: #7f1d1d;
+    }
+
+    /* ==========================================================================
+       ÁREA PRINCIPAL DE JUEGO (TABLERO CENTRAL)
+       ========================================================================== */
+    .game-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .game-board {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      border: 5px solid #e7e5e4;
+      box-shadow: var(--card-shadow);
+      padding: clamp(14px, 2.5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(15px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .level-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ==========================================================================
+       COMPONENTES VISUALES DE FRACCIONES Y BOTONES DE JUEGO
+       ========================================================================== */
+    .big-btn {
+      padding: 12px 26px;
+      border-radius: 18px;
+      border: none;
+      font-weight: 900;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      color: white;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s, filter 0.15s;
+      box-shadow: var(--btn-shadow);
+    }
+    .big-btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+
+    .btn-green { background: linear-gradient(180deg, #4ade80, #16a34a); border-bottom: 5px solid #14532d; }
+    .btn-orange { background: linear-gradient(180deg, #fb923c, #ea580c); border-bottom: 5px solid #9a3412; }
+    .btn-blue { background: linear-gradient(180deg, #38bdf8, #0284c7); border-bottom: 5px solid #075985; }
+    .btn-purple { background: linear-gradient(180deg, #a78bfa, #7c3aed); border-bottom: 5px solid #4c1d95; }
+
+    /* Representación gigante de fracción (Numerador / Denominador) */
+    .fraction-display {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fafaf9;
+      border: 4px solid #d6d3d1;
+      border-radius: 22px;
+      padding: 10px 24px;
+      min-width: 110px;
+      box-shadow: inset 0 4px 0 rgba(255,255,255,0.8);
+    }
+
+    .frac-num {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      color: #ea580c;
+      line-height: 1;
+    }
+
+    .frac-line {
+      width: 100%;
+      height: 6px;
+      background: #292524;
+      border-radius: 99px;
+      margin: 6px 0;
+    }
+
+    .frac-den {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      color: #0284c7;
+      line-height: 1;
+    }
+
+    .frac-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* Barras interactivas divididas en bloques */
+    .visual-bar-container {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .visual-bar {
+      width: 100%;
+      height: 76px;
+      background: #f5f5f4;
+      border: 5px solid #292524;
+      border-radius: 18px;
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+    }
+
+    .bar-segment {
+      flex: 1;
+      height: 100%;
+      border-right: 4px solid #292524;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: rgba(0,0,0,0.35);
+      position: relative;
+    }
+    .bar-segment:last-child { border-right: none; }
+    .bar-segment:hover { background: #ffedd5; }
+    .bar-segment.filled {
+      background: linear-gradient(180deg, #fb923c, #f97316);
+      color: white;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+      animation: pulseSegment 0.28s ease;
+    }
+    .bar-segment.filled-blue {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: white;
+    }
+    .bar-segment.filled-green {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: white;
+    }
+
+    @keyframes pulseSegment {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* Controles +/- para dividir figuras */
+    .stepper-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f5f5f4;
+      padding: 8px 14px;
+      border-radius: 18px;
+      border: 3px solid #d6d3d1;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: #0284c7;
+      color: white;
+      font-size: 1.6rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #075985;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #075985; }
+    .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Opciones de elección visual (Nivel 1 y Retos) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .choice-card {
+      background: #fafaf9;
+      border: 4px solid #d6d3d1;
+      border-radius: 22px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 0 #d6d3d1;
+    }
+    .choice-card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      box-shadow: 0 10px 0 #bae6fd;
+    }
+    .choice-card.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      box-shadow: 0 6px 0 #16a34a;
+      animation: bounceSuccess 0.5s;
+    }
+    .choice-card.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      animation: shakeError 0.4s;
+    }
+
+    @keyframes bounceSuccess {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.07); }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* ==========================================================================
+       PANEL INFERIOR FIJO: PERSONAJE CAVERNÍCOLA GUÍA Y GLOBO DE DIÁLOGO
+       ========================================================================== */
+    .guide-dock {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 18%, #78350f 19%, #451a03 100%);
+      border-top: 6px solid #22c55e;
+      padding: 10px 16px 12px 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.2);
+    }
+
+    .caveman-wrapper {
+      position: relative;
+      width: clamp(110px, 16vw, 155px);
+      height: clamp(120px, 18vw, 175px);
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-top: -58px; /* Sobresale limpio hacia el tablero sin recortar la cabeza o garrote */
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .caveman-wrapper:hover { transform: scale(1.05); }
+
+    /* Animaciones del cavernícola según estado */
+    .caveman-visual {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.42));
+      transform-origin: bottom center;
+    }
+
+    .caveman-wrapper.talking .caveman-visual {
+      animation: cavemanTalk 0.35s infinite alternate ease-in-out;
+    }
+    .caveman-wrapper.celebrating .caveman-visual {
+      animation: cavemanJump 0.5s infinite alternate ease-out;
+    }
+
+    @keyframes cavemanTalk {
+      0% { transform: scaleY(1) rotate(-1.5deg); }
+      100% { transform: scaleY(1.04) translateY(-4px) rotate(1.5deg); }
+    }
+    @keyframes cavemanJump {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-16px) scale(1.06); }
+    }
+
+    /* Botón discreto para cargar imagen PNG propia */
+    .upload-png-btn {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28, 25, 23, 0.85);
+      color: #fef08a;
+      border: 1px solid #facc15;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+    .upload-png-btn:hover { opacity: 1; background: #000; }
+
+    /* Globo de diálogo del cavernícola */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      border: 4px solid #292524;
+      border-radius: 22px;
+      padding: 12px 18px;
+      max-width: 680px;
+      width: 100%;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.28);
+    }
+
+    /* Pico del globo apuntando al cavernícola */
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -18px;
+      bottom: 22px;
+      width: 0;
+      height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-right: 18px solid #292524;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -12px;
+      bottom: 25px;
+      width: 0;
+      height: 0;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-right: 14px solid #ffffff;
+    }
+
+    .speech-text {
+      font-size: clamp(1rem, 2.3vw, 1.25rem);
+      font-weight: 800;
+      color: #1c1917;
+      line-height: 1.3;
+    }
+
+    .speak-repeat-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #fef08a;
+      border-bottom: 4px solid #eab308;
+      font-size: 1.3rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .speak-repeat-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
+
+    /* ==========================================================================
+       ESTILOS ESPECÍFICOS PARA NIVELES DECIMALES Y REGLA VISUAL
+       ========================================================================== */
+    .decimal-badge {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 22px;
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 900;
+      box-shadow: 0 6px 0 #4c1d95;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .decimal-dot {
+      color: #facc15;
+      font-size: 1.2em;
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+
+    .ruler-ticks {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: #57534e;
+    }
+
+    /* Responsividad para pantallas pequeñas */
+    @media (max-width: 640px) {
+      .visual-bar { height: 60px; }
+      .speech-bubble { padding: 10px 12px; min-height: 66px; }
+      .caveman-wrapper { width: 96px; height: 112px; margin-top: -36px; }
+      .brand-badge span, .fullscreen-btn .fs-label { display: none; }
+      .fullscreen-btn { padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fondo prehistórico decorativo -->
+  <svg class="bg-decor" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <!-- Sol alegre -->
+    <circle cx="1280" cy="120" r="75" fill="#fde047" opacity="0.85" />
+    <circle cx="1280" cy="120" r="95" fill="#fef08a" opacity="0.35" />
+    <!-- Nubes -->
+    <g fill="#ffffff" opacity="0.85">
+      <circle cx="200" cy="130" r="35"/><circle cx="240" cy="120" r="45"/><circle cx="285" cy="132" r="32"/>
+      <circle cx="760" cy="95" r="28"/><circle cx="795" cy="88" r="36"/><circle cx="830" cy="98" r="26"/>
+    </g>
+    <!-- Volcán lejano estilizado -->
+    <polygon points="1020,780 1160,460 1240,460 1380,780" fill="#a8a29e" opacity="0.45"/>
+    <polygon points="1160,460 1240,460 1220,505 1200,490 1180,510" fill="#f97316" opacity="0.6"/>
+    <!-- Colinas suaves -->
+    <ellipse cx="300" cy="840" rx="550" ry="180" fill="#86efac" opacity="0.55"/>
+    <ellipse cx="1150" cy="850" rx="600" ry="190" fill="#4ade80" opacity="0.5"/>
+  </svg>
+
+  <!-- Canvas de Confeti -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- BARRA SUPERIOR HUD -->
+  <header class="hud-header">
+    <div class="brand-badge">
+      🦴 <span>Aventura Fracciones</span>
+    </div>
+
+    <!-- Selector de Niveles (1 al 6) -->
+    <nav class="level-pills" id="level-pills" aria-label="Niveles del juego">
+      <!-- Generado por JS -->
+    </nav>
+
+    <div class="hud-controls">
+      <div class="star-counter" title="Estrellas ganadas">
+        ⭐ <span id="star-count">0</span>
+      </div>
+      <button class="fullscreen-btn" id="toggle-fullscreen-btn" title="Activar o salir de pantalla completa">
+        <span id="fs-icon">⛶</span> <span class="fs-label" id="fs-text">Pantalla completa</span>
+      </button>
+      <button class="icon-btn" id="toggle-voice-btn" title="Activar/Desactivar voz del guía">🗣️</button>
+      <button class="icon-btn" id="toggle-sfx-btn" title="Activar/Desactivar efectos de sonido">🔊</button>
+    </div>
+  </header>
+
+  <!-- ÁREA CENTRAL INTERACTIVA -->
+  <main class="game-stage">
+    <section class="game-board" id="game-board">
+      <!-- Contenido dinámico del nivel actual -->
+    </section>
+  </main>
+
+  <!-- PANEL INFERIOR DEL PERSONAJE CAVERNÍCOLA -->
+  <footer class="guide-dock">
+    <div class="caveman-wrapper" id="caveman-wrapper" title="¡Haz clic para escucharme de nuevo!">
+      <!-- Imagen PNG personalizada del usuario cargada directamente desde GitHub -->
+      <img
+        id="caveman-img"
+        class="caveman-visual"
+        src="https://raw.githubusercontent.com/gaby-mendozae/gme-python/main/primaria_caver.png"
+        alt="Guía Cavernícola"
+      />
+
+      <!-- Avatar SVG de respaldo (se muestra solo si falla la carga de la imagen PNG) -->
+      <svg id="caveman-svg" class="caveman-visual" style="display: none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Garrote prehistórico -->
+        <g transform="rotate(-18 165 130)">
+          <path d="M155,155 L162,95 Q168,65 182,70 Q195,78 182,105 L168,158 Z" fill="#b45309" stroke="#451a03" stroke-width="4"/>
+          <circle cx="177" cy="78" r="3" fill="#78350f"/>
+        </g>
+        <!-- Cuerpo y túnica de piel -->
+        <path d="M58,135 Q100,115 142,135 L150,192 L50,192 Z" fill="#f97316" stroke="#451a03" stroke-width="4"/>
+        <!-- Manchas de leopardo en la túnica -->
+        <circle cx="80" cy="155" r="6" fill="#78350f"/>
+        <circle cx="118" cy="168" r="7" fill="#78350f"/>
+        <circle cx="95" cy="178" r="5" fill="#78350f"/>
+        <!-- Tirante sobre el hombro -->
+        <path d="M68,132 L138,175" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
+        <!-- Cabeza -->
+        <circle cx="100" cy="92" r="44" fill="#fdba74" stroke="#451a03" stroke-width="4"/>
+        <!-- Cabello alborotado -->
+        <path d="M52,85 Q45,50 75,45 Q95,28 115,42 Q148,40 148,82 Q132,62 100,64 Q68,62 52,85 Z" fill="#451a03"/>
+        <!-- Hueso decorativo en el cabello -->
+        <g transform="translate(122, 34) rotate(25)">
+          <rect x="4" y="4" width="24" height="8" rx="4" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
+          <circle cx="4" cy="4" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
+          <circle cx="4" cy="12" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
+          <circle cx="28" cy="4" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
+          <circle cx="28" cy="12" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
+        </g>
+        <!-- Cejas expresivas -->
+        <path d="M74,76 Q84,71 92,76" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M108,76 Q116,71 126,76" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Ojos grandes -->
+        <circle cx="84" cy="88" r="6.5" fill="#1c1917"/>
+        <circle cx="86" cy="86" r="2.2" fill="#ffffff"/>
+        <circle cx="116" cy="88" r="6.5" fill="#1c1917"/>
+        <circle cx="118" cy="86" r="2.2" fill="#ffffff"/>
+        <!-- Nariz simpática -->
+        <ellipse cx="100" cy="99" rx="7" ry="5" fill="#fb923c"/>
+        <!-- Sonrisa alegre -->
+        <path d="M84,111 Q100,126 116,111" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+
+      <!-- Input oculto y botón discreto para cargar el PNG transparente del usuario -->
+      <input type="file" id="png-uploader" accept="image/png,image/webp,image/gif" style="display: none;" />
+      <button class="upload-png-btn" id="trigger-upload-btn" title="Sube tu imagen PNG transparente del cavernícola">📷 Cambiar PNG</button>
+    </div>
+
+    <!-- Globo de diálogo corto -->
+    <div class="speech-bubble">
+      <div class="speech-text" id="speech-text">¡Hola! Soy Uga. ¡Vamos a partir frutas y descubrir las fracciones!</div>
+      <button class="speak-repeat-btn" id="repeat-speech-btn" title="Repetir voz">🔊</button>
+    </div>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. MOTOR DE AUDIO SINTÉTICO (WEB AUDIO API - CERO ARCHIVOS EXTERNOS)
+       ========================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, type, duration, delay = 0, vol = 0.18) {
+        if (!enabled) return;
+        const audio = getContext();
+        if (!audio) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audio.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audio.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(audio.currentTime + delay);
+        osc.stop(audio.currentTime + delay + duration);
+      }
+
+      return {
+        toggle() { enabled = !enabled; return enabled; },
+        isEnabled() { return enabled; },
+        click() { playTone(520, 'sine', 0.09, 0, 0.15); },
+        slice() {
+          playTone(320, 'triangle', 0.08, 0, 0.2);
+          playTone(640, 'sine', 0.12, 0.04, 0.15);
+        },
+        pop(step = 0) {
+          playTone(380 + step * 45, 'sine', 0.14, 0, 0.18);
+        },
+        wrong() {
+          playTone(220, 'sawtooth', 0.18, 0, 0.14);
+          playTone(180, 'sawtooth', 0.24, 0.14, 0.14);
+        },
+        success() {
+          playTone(523.25, 'triangle', 0.15, 0, 0.2);    // Do
+          playTone(659.25, 'triangle', 0.15, 0.1, 0.2);  // Mi
+          playTone(783.99, 'triangle', 0.15, 0.2, 0.2);  // Sol
+          playTone(1046.5, 'triangle', 0.35, 0.3, 0.25); // Do alto
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       2. SISTEMA DE VOZ Y PERSONAJE CAVERNÍCOLA
+       ========================================================================== */
+    const CavemanGuide = (() => {
+      const imgEl = document.getElementById('caveman-img');
+      const svgEl = document.getElementById('caveman-svg');
+      const wrapperEl = document.getElementById('caveman-wrapper');
+      const textEl = document.getElementById('speech-text');
+      const uploaderEl = document.getElementById('png-uploader');
+      const triggerUploadBtn = document.getElementById('trigger-upload-btn');
+
+      let voiceEnabled = true;
+      let currentMessage = '';
+      let talkTimer = null;
+      let triedFallbackUrl = false;
+
+      // Manejo de carga y respaldo en cascada (raw.githubusercontent -> github ?raw=true -> SVG)
+      imgEl.onload = () => {
+        imgEl.style.display = 'block';
+        svgEl.style.display = 'none';
+      };
+      imgEl.onerror = () => {
+        if (!triedFallbackUrl) {
+          triedFallbackUrl = true;
+          imgEl.src = 'https://github.com/gaby-mendozae/gme-python/blob/main/primaria_caver.png?raw=true';
+        } else {
+          imgEl.style.display = 'none';
+          svgEl.style.display = 'block';
+        }
+      };
+
+      // Permitir al usuario cargar otra imagen PNG local si lo desea
+      triggerUploadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        uploaderEl.click();
+      });
+
+      uploaderEl.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          imgEl.src = ev.target.result;
+          imgEl.style.display = 'block';
+          svgEl.style.display = 'none';
+          say('¡Uga-uga! ¡Qué bien me veo! ¡Sigamos aprendiendo!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function stopAnimation() {
+        wrapperEl.classList.remove('talking', 'celebrating');
+        clearTimeout(talkTimer);
+      }
+
+      function say(text, celebrate = false) {
+        currentMessage = text;
+        textEl.textContent = text;
+        stopAnimation();
+
+        if (celebrate) {
+          wrapperEl.classList.add('celebrating');
+        } else {
+          wrapperEl.classList.add('talking');
+        }
+
+        // Narración con síntesis de voz nativa en español
+        if (voiceEnabled && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'es-MX';
+          utterance.rate = 1.02;
+          utterance.pitch = 1.12;
+
+          // Buscar una voz en español si está disponible
+          const voices = window.speechSynthesis.getVoices();
+          const esVoice = voices.find(v => v.lang.startsWith('es'));
+          if (esVoice) utterance.voice = esVoice;
+
+          utterance.onend = () => {
+            if (!celebrate) wrapperEl.classList.remove('talking');
+          };
+          utterance.onerror = () => {
+            if (!celebrate) wrapperEl.classList.remove('talking');
+          };
+          window.speechSynthesis.speak(utterance);
+        }
+
+        // Respaldo visual de tiempo de habla
+        talkTimer = setTimeout(() => {
+          wrapperEl.classList.remove('talking');
+        }, Math.max(2200, text.length * 65));
+      }
+
+      return {
+        say,
+        repeat() { if (currentMessage) say(currentMessage); },
+        toggleVoice() {
+          voiceEnabled = !voiceEnabled;
+          if (!voiceEnabled && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            stopAnimation();
+          }
+          return voiceEnabled;
+        }
+      };
+    })();
+
+    // Cargar voces en navegadores que las cargan asíncronamente
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    /* ==========================================================================
+       3. EFECTO DE CONFETI EN CANVAS
+       ========================================================================== */
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animating = false;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launch(count = 75) {
+        const colors = ['#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#ec4899'];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.45,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 14 - 4,
+            size: Math.random() * 10 + 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 1
+          });
+        }
+        if (!animating) loop();
+      }
+
+      function loop() {
+        animating = true;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45; // gravedad
+          p.rot += p.vRot;
+          p.life -= 0.012;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        particles = particles.filter(p => p.life > 0);
+        if (particles.length > 0) {
+          requestAnimationFrame(loop);
+        } else {
+          animating = false;
+        }
+      }
+
+      return { launch };
+    })();
+
+    /* ==========================================================================
+       4. ESTADO GLOBAL DEL JUEGO Y PROGRESIÓN DE 6 NIVELES
+       ========================================================================== */
+    const GameState = {
+      currentLevel: 1,
+      stars: 0,
+      completedLevels: new Set(),
+      // Estado interno por nivel
+      l1Step: 0,
+      l2Den: 4,
+      l2Num: 1,
+      l3Challenges: [
+        { num: 3, den: 4, item: '🍕 Pizza Prehistórica' },
+        { num: 2, den: 5, item: '🍫 Barra de Cacao' },
+        { num: 5, den: 6, item: '🍉 Sandía Gigante' }
+      ],
+      l3Index: 0,
+      l3Den: 2,
+      l3Selected: [],
+      l4Step: 0,
+      l4Selected: [],
+      l5Filled: 3,
+      l6Challenges: [
+        { num: 1, den: 2, dec: '0.5', hint: 'La mitad de 10 bloques son 5 décimos.' },
+        { num: 1, den: 4, dec: '0.25', hint: 'La mitad de 0.50 es 0.25.' },
+        { num: 3, den: 4, dec: '0.75', hint: 'Tres cuartos son 75 centésimos.' },
+        { num: 1, den: 5, dec: '0.2', hint: '1/5 es igual a 2/10, o sea 0.2.' },
+        { num: 3, den: 10, dec: '0.3', hint: '3 de 10 partes es 0.3.' }
+      ],
+      l6Index: 0,
+      l6SliderVal: 0
+    };
+
+    const TOTAL_LEVELS = 6;
+    const boardEl = document.getElementById('game-board');
+    const pillsEl = document.getElementById('level-pills');
+    const starCountEl = document.getElementById('star-count');
+
+    function updateHUD() {
+      starCountEl.textContent = GameState.stars;
+      pillsEl.innerHTML = '';
+      for (let i = 1; i <= TOTAL_LEVELS; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'level-pill';
+        if (i === GameState.currentLevel) btn.classList.add('active');
+        if (GameState.completedLevels.has(i)) btn.classList.add('completed');
+        btn.textContent = i;
+        btn.title = `Ir al Nivel ${i}`;
+        btn.onclick = () => {
+          SoundFX.click();
+          loadLevel(i);
+        };
+        pillsEl.appendChild(btn);
+      }
+    }
+
+    function completeCurrentLevel(nextMsg) {
+      if (!GameState.completedLevels.has(GameState.currentLevel)) {
+        GameState.completedLevels.add(GameState.currentLevel);
+        GameState.stars += 3;
+      }
+      updateHUD();
+      SoundFX.success();
+      Confetti.launch(90);
+      CavemanGuide.say(nextMsg, true);
+    }
+
+    /* ==========================================================================
+       5. RENDERIZADO DE CADA NIVEL (VISUAL, PRÁCTICO Y CON POCO TEXTO)
+       ========================================================================== */
+    function loadLevel(levelNum) {
+      GameState.currentLevel = levelNum;
+      updateHUD();
+      boardEl.style.animation = 'none';
+      void boardEl.offsetWidth; // reiniciar animación
+      boardEl.style.animation = 'popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+      switch (levelNum) {
+        case 1: renderLevel1(); break;
+        case 2: renderLevel2(); break;
+        case 3: renderLevel3(); break;
+        case 4: renderLevel4(); break;
+        case 5: renderLevel5(); break;
+        case 6: renderLevel6(); break;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       NIVEL 1: PARTES IGUALES VS DESIGUALES (EL SECRETO DE LAS FRACCIONES)
+       -------------------------------------------------------------------------- */
+    function renderLevel1() {
+      const rounds = [
+        {
+          voice: 'Para hacer una fracción, todos los pedazos deben ser IGUALES. Toca la fruta cortada en partes iguales.',
+          correctSide: 'left',
+          leftSvg: `
+            <svg width="130" height="130" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="#ef4444" stroke="#991b1b" stroke-width="4"/>
+              <circle cx="60" cy="60" r="44" fill="#fca5a5"/>
+              <line x1="60" y1="8" x2="60" y2="112" stroke="#ffffff" stroke-width="5"/>
+              <line x1="8" y1="60" x2="112" y2="60" stroke="#ffffff" stroke-width="5"/>
+            </svg>`,
+          rightSvg: `
+            <svg width="130" height="130" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="#ef4444" stroke="#991b1b" stroke-width="4"/>
+              <circle cx="60" cy="60" r="44" fill="#fca5a5"/>
+              <line x1="32" y1="15" x2="32" y2="105" stroke="#ffffff" stroke-width="5"/>
+              <line x1="12" y1="82" x2="108" y2="35" stroke="#ffffff" stroke-width="5"/>
+            </svg>`
+        },
+        {
+          voice: '¡Bien! Ahora toca la barra de piedra dividida en pedazos del mismo tamaño.',
+          correctSide: 'right',
+          leftSvg: `
+            <svg width="160" height="90" viewBox="0 0 160 90">
+              <rect x="10" y="20" width="140" height="50" rx="10" fill="#fbbf24" stroke="#92400e" stroke-width="4"/>
+              <line x1="35" y1="20" x2="35" y2="70" stroke="#92400e" stroke-width="4"/>
+              <line x1="115" y1="20" x2="115" y2="70" stroke="#92400e" stroke-width="4"/>
+            </svg>`,
+          rightSvg: `
+            <svg width="160" height="90" viewBox="0 0 160 90">
+              <rect x="10" y="20" width="140" height="50" rx="10" fill="#fbbf24" stroke="#92400e" stroke-width="4"/>
+              <line x1="56" y1="20" x2="56" y2="70" stroke="#92400e" stroke-width="4"/>
+              <line x1="103" y1="20" x2="103" y2="70" stroke="#92400e" stroke-width="4"/>
+            </svg>`
+        }
+      ];
+
+      const round = rounds[GameState.l1Step % rounds.length];
+      CavemanGuide.say(round.voice);
+
+      boardEl.innerHTML = `
+        <div class="level-tag">Nivel 1 · Partes Iguales</div>
+        <h2 style="font-size: clamp(1.2rem, 2.5vw, 1.6rem); font-weight: 900; text-align: center;">
+          🪓 ¿Cuál está repartido en <span style="color:#16a34a;">partes iguales</span>?
+        </h2>
+        <div class="choice-grid">
+          <div class="choice-card" id="choice-left">
+            ${round.leftSvg}
+            <span style="font-weight:900; font-size:1.1rem; color:#57534e;">Opción A</span>
+          </div>
+          <div class="choice-card" id="choice-right">
+            ${round.rightSvg}
+            <span style="font-weight:900; font-size:1.1rem; color:#57534e;">Opción B</span>
+          </div>
+        </div>
+      `;
+
+      const handlePick = (side, el) => {
+        if (side === round.correctSide) {
+          el.classList.add('correct');
+          SoundFX.slice();
+          if (GameState.l1Step === 0) {
+            GameState.l1Step = 1;
+            CavemanGuide.say('¡Exacto! Todas las rebanadas tienen el mismo tamaño. ¡Vamos con otra!');
+            setTimeout(renderLevel1, 1300);
+          } else {
+            GameState.l1Step = 0;
+            completeCurrentLevel('¡Genial! Ya sabes qué son partes iguales. ¡Pasemos al Nivel 2!');
+            boardEl.innerHTML += `<button class="big-btn btn-green" onclick="loadLevel(2)">Siguiente Nivel ➡️</button>`;
+          }
+        } else {
+          el.classList.add('wrong');
+          SoundFX.wrong();
+          CavemanGuide.say('¡Uy! Ahí un pedazo es más grande que otro. Busca las partes iguales.');
+          setTimeout(() => el.classList.remove('wrong'), 500);
+        }
+      };
+
+      document.getElementById('choice-left').onclick = function() { handlePick('left', this); };
+      document.getElementById('choice-right').onclick = function() { handlePick('right', this); };
+    }
+
+    /* --------------------------------------------------------------------------
+       NIVEL 2: EXPLORADOR DE NUMERADOR Y DENOMINADOR
+       -------------------------------------------------------------------------- */
+    function renderLevel2() {
+      CavemanGuide.say('Experimenta: abajo cortas la barra y arriba pintas los pedazos que tomas.');
+
+      const updateVisual = () => {
+        const barEl = document.getElementById('l2-bar');
+        const numEl = document.getElementById('l2-num');
+        const denEl = document.getElementById('l2-den');
+        numEl.textContent = GameState.l2Num;
+        denEl.textContent = GameState.l2Den;
+
+        barEl.innerHTML = '';
+        for (let i = 0; i < GameState.l2Den; i++) {
+          const seg = document.createElement('div');
+          seg.className = 'bar-segment' + (i < GameState.l2Num ? ' filled' : '');
+          seg.textContent = i < GameState.l2Num ? '🍊' : '';
+          seg.onclick = () => {
+            GameState.l2Num = (i + 1 === GameState.l2Num) ? i : i + 1;
+            SoundFX.pop(GameState.l2Num);
+            updateVisual();
+            CavemanGuide.say(`¡Mira! Tomaste ${GameState.l2Num} de ${GameState.l2Den} partes.`);
+          };
+          barEl.appendChild(seg);
+        }
+      };
+
+      boardEl.innerHTML = `
+        <div class="level-tag">Nivel 2 · Laboratorio de Fracciones</div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:24px; width:100%;">
+          <!-- Fracción dinámica -->
+          <div class="fraction-display">
+            <span class="frac-label" style="color:#ea580c;">Tomas (Numerador)</span>
+            <div class="frac-num" id="l2-num">${GameState.l2Num}</div>
+            <div class="frac-line"></div>
+            <div class="frac-den" id="l2-den">${GameState.l2Den}</div>
+            <span class="frac-label" style="color:#0284c7;">Cortes (Denominador)</span>
+          </div>
+
+          <!-- Controles de corte -->
+          <div style="display:flex; flex-direction:column; gap:12px; align-items:center;">
+            <div class="stepper-box">
+              <span style="font-weight:900; color:#0284c7;">🪓 Cortar en:</span>
+              <button class="step-btn" id="l2-dec-den">−</button>
+              <span id="l2-den-badge" style="font-size:1.5rem; font-weight:900; min-width:32px; text-align:center;">${GameState.l2Den}</span>
+              <button class="step-btn" id="l2-inc-den">+</button>
+            </div>
+            <span style="font-weight:800; color:#78716c; font-size:0.95rem;">👆 Toca los bloques para pintar</span>
+          </div>
+        </div>
+
+        <div class="visual-bar-container">
+          <div class="visual-bar" id="l2-bar"></div>
+        </div>
+
+        <button class="big-btn btn-green" id="l2-done-btn">¡Ya entendí! Ir a Retos ➡️</button>
+      `;
+
+      document.getElementById('l2-dec-den').onclick = () => {
+        if (GameState.l2Den > 2) {
+          GameState.l2Den--;
+          if (GameState.l2Num > GameState.l2Den) GameState.l2Num = GameState.l2Den;
+          document.getElementById('l2-den-badge').textContent = GameState.l2Den;
+          SoundFX.slice();
+          updateVisual();
+        }
+      };
+
+      document.getElementById('l2-inc-den').onclick = () => {
+        if (GameState.l2Den < 10) {
+          GameState.l2Den++;
+          document.getElementById('l2-den-badge').textContent = GameState.l2Den;
+          SoundFX.slice();
+          updateVisual();
+        }
+      };
+
+      document.getElementById('l2-done-btn').onclick = () => {
+        completeCurrentLevel('¡Excelente! Ahora pon a prueba lo que descubriste.');
+        setTimeout(() => loadLevel(3), 1200);
+      };
+
+      updateVisual();
+    }
+
+    /* --------------------------------------------------------------------------
+       NIVEL 3: ¡CREA LA FRACCIÓN! (RETO PRÁCTICO)
+       -------------------------------------------------------------------------- */
+    function renderLevel3() {
+      const challenge = GameState.l3Challenges[GameState.l3Index];
+      GameState.l3Den = 2;
+      GameState.l3Selected = [];
+
+      CavemanGuide.say(`¡Tengo hambre! Prepara ${challenge.num} sobre ${challenge.den}. Primero corta en ${challenge.den} partes.`);
+
+      const renderBar = () => {
+        const bar = document.getElementById('l3-bar');
+        document.getElementById('l3-den-val').textContent = GameState.l3Den;
+        bar.innerHTML = '';
+        for (let i = 0; i < GameState.l3Den; i++) {
+          const isSel = GameState.l3Selected.includes(i);
+          const seg = document.createElement('div');
+          seg.className = 'bar-segment' + (isSel ? ' filled' : '');
+          seg.textContent = isSel ? '🍖' : '';
+          seg.onclick = () => {
+            if (isSel) {
+              GameState.l3Selected = GameState.l3Selected.filter(idx => idx !== i);
+            } else {
+              GameState.l3Selected.push(i);
+            }
+            SoundFX.pop(GameState.l3Selected.length);
+            renderBar();
+          };
+          bar.appendChild(seg);
+        }
+      };
+
+      boardEl.innerHTML = `
+        <div class="level-tag">Nivel 3 · Reto ${GameState.l3Index + 1} de ${GameState.l3Challenges.length}</div>
+        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap; justify-content:center;">
+          <div style="font-size:1.25rem; font-weight:900;">Prepara:</div>
+          <div class="fraction-display" style="padding: 6px 20px;">
+            <div class="frac-num">${challenge.num}</div>
+            <div class="frac-line"></div>
+            <div class="frac-den">${challenge.den}</div>
+          </div>
+          <div class="stepper-box">
+            <span style="font-weight:900;">🪓 Partes:</span>
+            <button class="step-btn" id="l3-minus">−</button>
+            <span id="l3-den-val" style="font-size:1.5rem; font-weight:900; min-width:30px; text-align:center;">2</span>
+            <button class="step-btn" id="l3-plus">+</button>
+          </div>
+        </div>
+
+        <div class="visual-bar-container">
+          <div class="visual-bar" id="l3-bar"></div>
+        </div>
+
+        <button class="big-btn btn-orange" id="l3-check">🍽️ ¡Servir al Cavernícola!</button>
+      `;
+
+      document.getElementById('l3-minus').onclick = () => {
+        if (GameState.l3Den > 2) {
+          GameState.l3Den--;
+          GameState.l3Selected = [];
+          SoundFX.slice();
+          renderBar();
+        }
+      };
+
+      document.getElementById('l3-plus').onclick = () => {
+        if (GameState.l3Den < 10) {
+          GameState.l3Den++;
+          GameState.l3Selected = [];
+          SoundFX.slice();
+          renderBar();
+        }
+      };
+
+      document.getElementById('l3-check').onclick = () => {
+        if (GameState.l3Den !== challenge.den) {
+          SoundFX.wrong();
+          CavemanGuide.say(`Mira el número de abajo: debes cortar la barra en ${challenge.den} partes iguales.`);
+          return;
+        }
+        if (GameState.l3Selected.length !== challenge.num) {
+          SoundFX.wrong();
+          CavemanGuide.say(`¡Casi! Cortaste bien en ${challenge.den}, pero debes pintar ${challenge.num} pedazos.`);
+          return;
+        }
+
+        // ¡Acierto!
+        SoundFX.success();
+        Confetti.launch(50);
+        if (GameState.l3Index < GameState.l3Challenges.length - 1) {
+          GameState.l3Index++;
+          CavemanGuide.say('¡Delicioso! ¡Uga-uga! Vamos con el siguiente pedido.', true);
+          setTimeout(renderLevel3, 1400);
+        } else {
+          GameState.l3Index = 0;
+          completeCurrentLevel('¡Eres un maestro de las fracciones! Vamos a descubrir un secreto mágico.');
+          boardEl.innerHTML += `<button class="big-btn btn-green" onclick="loadLevel(4)">Ir al Nivel 4 ➡️</button>`;
+        }
+      };
+
+      renderBar();
+    }
+
+    /* --------------------------------------------------------------------------
+       NIVEL 4: FRACCIONES EQUIVALENTES VISUALES (MISMO TAMAÑO, OTRO NOMBRE)
+       -------------------------------------------------------------------------- */
+    function renderLevel4() {
+      const pairs = [
+        { topNum: 1, topDen: 2, botDen: 4, targetNum: 2 },
+        { topNum: 1, topDen: 3, botDen: 6, targetNum: 2 }
+      ];
+      const current = pairs[GameState.l4Step % pairs.length];
+      GameState.l4Selected = [];
+
+      CavemanGuide.say(`Mira la barra de arriba: es ${current.topNum} medio. Pinta abajo exactamente el mismo espacio.`);
+
+      const renderBottom = () => {
+        const botBar = document.getElementById('l4-bot-bar');
+        const botNumDisplay = document.getElementById('l4-bot-num');
+        botNumDisplay.textContent = GameState.l4Selected.length;
+        botBar.innerHTML = '';
+
+        for (let i = 0; i < current.botDen; i++) {
+          const filled = GameState.l4Selected.includes(i);
+          const seg = document.createElement('div');
+          seg.className = 'bar-segment' + (filled ? ' filled-blue' : '');
+          seg.onclick = () => {
+            if (filled) {
+              GameState.l4Selected = GameState.l4Selected.filter(x => x !== i);
+            } else {
+              GameState.l4Selected.push(i);
+            }
+            SoundFX.pop(GameState.l4Selected.length);
+            renderBottom();
+          };
+          botBar.appendChild(seg);
+        }
+      };
+
+      // Construir barra superior de referencia
+      let topSegmentsHTML = '';
+      for (let i = 0; i < current.topDen; i++) {
+        topSegmentsHTML += `<div class="bar-segment ${i < current.topNum ? 'filled' : ''}" style="cursor:default;"></div>`;
+      }
+
+      boardEl.innerHTML = `
+        <div class="level-tag">Nivel 4 · Fracciones Equivalentes</div>
+        <h2 style="font-size: clamp(1.1rem, 2.3vw, 1.45rem); font-weight: 900; text-align: center;">
+          ⚖️ Pinta abajo el <span style="color:#0284c7;">mismo tamaño</span> que arriba
+        </h2>
+
+        <div class="visual-bar-container" style="gap: 14px;">
+          <!-- Fila Superior -->
+          <div style="display:flex; align-items:center; gap:14px; width:100%;">
+            <div class="fraction-display" style="min-width:75px; padding:4px 12px;">
+              <div class="frac-num" style="font-size:1.8rem;">${current.topNum}</div>
+              <div class="frac-line" style="margin:3px 0;"></div>
+              <div class="frac-den" style="font-size:1.8rem;">${current.topDen}</div>
+            </div>
+            <div class="visual-bar" style="height:64px;">${topSegmentsHTML}</div>
+          </div>
+
+          <!-- Fila Inferior Interactiva -->
+          <div style="display:flex; align-items:center; gap:14px; width:100%;">
+            <div class="fraction-display" style="min-width:75px; padding:4px 12px;">
+              <div class="frac-num" id="l4-bot-num" style="font-size:1.8rem; color:#0284c7;">0</div>
+              <div class="frac-line" style="margin:3px 0;"></div>
+              <div class="frac-den" style="font-size:1.8rem;">${current.botDen}</div>
+            </div>
+            <div class="visual-bar" id="l4-bot-bar" style="height:64px;"></div>
+          </div>
+        </div>
+
+        <button class="big-btn btn-blue" id="l4-check">✨ Comprobar Equilibrio</button>
+      `;
+
+      document.getElementById('l4-check').onclick = () => {
+        if (GameState.l4Selected.length === current.targetNum) {
+          SoundFX.success();
+          Confetti.launch(55);
+          if (GameState.l4Step === 0) {
+            GameState.l4Step = 1;
+            CavemanGuide.say('¡Sorprendente! 1/2 y 2/4 valen lo mismo. ¡Probemos otro!', true);
+            setTimeout(renderLevel4, 1500);
+          } else {
+            GameState.l4Step = 0;
+            completeCurrentLevel('¡Lo lograste! Ahora viene el puente hacia los números decimales.');
+            boardEl.innerHTML += `<button class="big-btn btn-green" onclick="loadLevel(5)">Ir a Décimos ➡️</button>`;
+          }
+        } else {
+          SoundFX.wrong();
+          CavemanGuide.say('Observa la línea de en medio: pinta hasta llegar al mismo borde que arriba.');
+        }
+      };
+
+      renderBottom();
+    }
+
+    /* --------------------------------------------------------------------------
+       NIVEL 5: LA BARRA MÁGICA DE 10 (CONEXIÓN FRACCIÓN -> DECIMAL)
+       -------------------------------------------------------------------------- */
+    function renderLevel5() {
+      CavemanGuide.say('¡Mira! Cuando dividimos en 10 partes, nacen los decimales. Toca los bloques y mira el número morado.');
+
+      const updateDecimalBar = () => {
+        const bar = document.getElementById('l5-bar');
+        const numEl = document.getElementById('l5-num');
+        const decEl = document.getElementById('l5-dec');
+
+        const val = GameState.l5Filled;
+        numEl.textContent = val;
+        decEl.innerHTML = val === 10
+          ? `1<span class="decimal-dot">.</span>0`
+          : `0<span class="decimal-dot">.</span>${val}`;
+
+        bar.innerHTML = '';
+        for (let i = 0; i < 10; i++) {
+          const seg = document.createElement('div');
+          seg.className = 'bar-segment' + (i < val ? ' filled-green' : '');
+          seg.style.fontSize = '0.85rem';
+          seg.textContent = (i < val) ? '0.1' : '';
+          seg.onclick = () => {
+            GameState.l5Filled = (i + 1 === val) ? i : i + 1;
+            SoundFX.pop(GameState.l5Filled);
+            updateDecimalBar();
+            if (GameState.l5Filled === 5) {
+              CavemanGuide.say('¡5 de 10 es la mitad! O sea 0 punto 5.');
+            } else if (GameState.l5Filled === 10) {
+              CavemanGuide.say('¡10 de 10 es 1 entero completo! 1 punto 0.');
+            }
+          };
+          bar.appendChild(seg);
+        }
+      };
+
+      boardEl.innerHTML = `
+        <div class="level-tag">Nivel 5 · La Barra Mágica de 10 (Décimos)</div>
+
+        <div style="display:flex; align-items:center; justify-content:center; gap:22px; flex-wrap:wrap;">
+          <div class="fraction-display" style="padding: 8px 20px;">
+            <div class="frac-num" id="l5-num" style="color:#16a34a;">${GameState.l5Filled}</div>
+            <div class="frac-line"></div>
+            <div class="frac-den">10</div>
+          </div>
+
+          <div style="font-size:2.4rem; font-weight:900; color:#57534e;">=</div>
+
+          <div class="decimal-badge" id="l5-dec">
+            0<span class="decimal-dot">.</span>${GameState.l5Filled}
+          </div>
+        </div>
+
+        <div class="visual-bar-container">
+          <div class="visual-bar" id="l5-bar"></div>
+          <div class="ruler-ticks">
+            <span>0</span><span>0.2</span><span>0.5 (Mitad)</span><span>0.8</span><span>1.0</span>
+          </div>
+        </div>
+
+        <button class="big-btn btn-purple" id="l5-next">🚀 ¡Listo para el Reto Final!</button>
+      `;
+
+      document.getElementById('l5-next').onclick = () => {
+        completeCurrentLevel('¡Ya dominas los décimos! Vamos al gran reto final.');
+        setTimeout(() => loadLevel(6), 1200);
+      };
+
+      updateDecimalBar();
+    }
+
+    /* --------------------------------------------------------------------------
+       NIVEL 6: RETO FINAL — CONVERTIR FRACCIONES A DECIMALES VISUALMENTE
+       -------------------------------------------------------------------------- */
+    function renderLevel6() {
+      const challenge = GameState.l6Challenges[GameState.l6Index];
+      CavemanGuide.say(`Convierte ${challenge.num} sobre ${challenge.den} a decimal. Observa cuánto ocupa la barra de arriba.`);
+
+      // Barra superior muestra la fracción objetivo
+      let topHTML = '';
+      for (let i = 0; i < challenge.den; i++) {
+        topHTML += `<div class="bar-segment ${i < challenge.num ? 'filled' : ''}" style="cursor:default;"></div>`;
+      }
+
+      // Barra inferior de referencia dividida en 10 décimos
+      let rulerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        rulerHTML += `<div class="bar-segment" style="cursor:default; font-size:0.75rem;">${(i + 1) / 10}</div>`;
+      }
+
+      // Generar 3 opciones decimales (1 correcta + 2 distractores)
+      const allDecimals = ['0.2', '0.25', '0.3', '0.5', '0.75', '0.8'];
+      const distractors = allDecimals.filter(d => d !== challenge.dec).sort(() => Math.random() - 0.5).slice(0, 2);
+      const options = [challenge.dec, ...distractors].sort(() => Math.random() - 0.5);
+
+      boardEl.innerHTML = `
+        <div class="level-tag">Nivel Final · Reto ${GameState.l6Index + 1} de ${GameState.l6Challenges.length}</div>
+
+        <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center; width:100%;">
+          <div class="fraction-display" style="padding: 6px 18px;">
+            <div class="frac-num">${challenge.num}</div>
+            <div class="frac-line"></div>
+            <div class="frac-den">${challenge.den}</div>
+          </div>
+
+          <div class="visual-bar-container" style="max-width:480px; gap:6px;">
+            <div class="visual-bar" style="height:52px;">${topHTML}</div>
+            <div class="visual-bar" style="height:36px; border-width:3px; opacity:0.85;">${rulerHTML}</div>
+          </div>
+        </div>
+
+        <div style="font-weight:900; font-size:1.1rem; color:#4c1d95;">👇 Elige su número decimal:</div>
+
+        <div class="choice-grid" style="max-width:600px; grid-template-columns: repeat(3, 1fr);">
+          ${options.map(opt => `
+            <button class="choice-card dec-opt" data-val="${opt}" style="padding:14px;">
+              <span style="font-size: clamp(1.6rem, 3.5vw, 2.3rem); font-weight:900; color:#6d28d9;">${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      document.querySelectorAll('.dec-opt').forEach(btn => {
+        btn.onclick = () => {
+          const picked = btn.getAttribute('data-val');
+          if (picked === challenge.dec) {
+            btn.classList.add('correct');
+            SoundFX.success();
+            Confetti.launch(60);
+
+            if (GameState.l6Index < GameState.l6Challenges.length - 1) {
+              GameState.l6Index++;
+              CavemanGuide.say(`¡Brillante! ${challenge.num}/${challenge.den} es ${challenge.dec}. ¡Sigue así!`, true);
+              setTimeout(renderLevel6, 1500);
+            } else {
+              GameState.l6Index = 0;
+              completeCurrentLevel('¡VICTORIA TOTAL! Ya sabes transformar fracciones en números decimales. ¡Eres un genio!');
+              boardEl.innerHTML = `
+                <div style="font-size:4rem;">🏆🦕🎉</div>
+                <h1 style="font-size:clamp(1.6rem, 3.5vw, 2.4rem); font-weight:900; text-align:center; color:#15803d;">
+                  ¡Aventura Completada!
+                </h1>
+                <p style="font-size:1.15rem; font-weight:800; color:#57534e; text-align:center;">
+                  Dominaste las fracciones y los números decimales con ⭐ ${GameState.stars} estrellas.
+                </p>
+                <button class="big-btn btn-orange" onclick="loadLevel(1)">🔄 Jugar de Nuevo</button>
+              `;
+            }
+          } else {
+            btn.classList.add('wrong');
+            SoundFX.wrong();
+            CavemanGuide.say(`Pista: ${challenge.hint}`);
+            setTimeout(() => btn.classList.remove('wrong'), 500);
+          }
+        };
+      });
+    }
+
+    /* ==========================================================================
+       6. EVENTOS GLOBALES DE BOTONES HUD Y PERSONAJE
+       ========================================================================== */
+    const fullscreenBtn = document.getElementById('toggle-fullscreen-btn');
+    const fsIcon = document.getElementById('fs-icon');
+    const fsText = document.getElementById('fs-text');
+
+    function syncFullscreenUI() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fullscreenBtn.classList.toggle('is-fullscreen', isFs);
+      fsIcon.textContent = isFs ? '✕' : '⛶';
+      fsText.textContent = isFs ? 'Salir' : 'Pantalla completa';
+    }
+
+    fullscreenBtn.onclick = async () => {
+      SoundFX.click();
+      try {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+          const docEl = document.documentElement;
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen();
+          } else if (docEl.webkitRequestFullscreen) {
+            await docEl.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        CavemanGuide.say('Tu navegador bloqueó la pantalla completa en esta vista, ¡pero puedes seguir jugando aquí!');
+      }
+    };
+
+    document.addEventListener('fullscreenchange', syncFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+    document.getElementById('toggle-voice-btn').onclick = function() {
+      const active = CavemanGuide.toggleVoice();
+      this.classList.toggle('muted', !active);
+      this.textContent = active ? '🗣️' : '🔇';
+    };
+
+    document.getElementById('toggle-sfx-btn').onclick = function() {
+      const active = SoundFX.toggle();
+      this.classList.toggle('muted', !active);
+      this.textContent = active ? '🔊' : '🔕';
+    };
+
+    document.getElementById('repeat-speech-btn').onclick = () => {
+      SoundFX.click();
+      CavemanGuide.repeat();
+    };
+
+    document.getElementById('caveman-wrapper').onclick = () => {
+      SoundFX.click();
+      CavemanGuide.repeat();
+    };
+
+    // Iniciar en Nivel 1 al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLevel(1);
+    });
+  </script>
+</body>
+</html>
