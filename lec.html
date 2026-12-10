@@ -3,28 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Lectura Rápida Prehistórica: ¡Atrapa la Palabra con Uga!</title>
+  <title>Lectura Rápida Prehistórica con Uga</title>
   <style>
     /* ==========================================================================
-       VARIABLES Y ESTILOS BASE (ESTÉTICA PREHISTÓRICA DE VIDEOJUEGO EDUCATIVO)
+       ESTÉTICA PREHISTÓRICA Y DISEÑO RESPONSIVO
        ========================================================================== */
     :root {
-      --bg-sky-top: #7dd3fc;
-      --bg-sky-mid: #bae6fd;
-      --bg-sky-bottom: #fef08a;
-      --jungle-green: #22c55e;
-      --jungle-dark: #15803d;
-      --stone-light: #f5f5f4;
-      --stone-mid: #d6d3d1;
-      --stone-dark: #57534e;
-      --wood-light: #f59e0b;
-      --wood-dark: #b45309;
+      --sky-top: #7dd3fc;
+      --sky-mid: #bae6fd;
+      --sky-bottom: #fef08a;
+      --stone-dark: #292524;
+      --stone-mid: #57534e;
       --accent-orange: #f97316;
-      --accent-purple: #8b5cf6;
       --accent-blue: #0284c7;
-      --text-dark: #1c1917;
-      --card-shadow: 0 8px 0 rgba(0, 0, 0, 0.16), 0 14px 24px rgba(0, 0, 0, 0.12);
-      --btn-shadow: 0 5px 0 rgba(0, 0, 0, 0.24);
+      --accent-green: #16a34a;
+      --accent-purple: #7c3aed;
+      --accent-red: #dc2626;
+      --card-shadow: 0 10px 0 rgba(0, 0, 0, 0.14), 0 16px 28px rgba(0, 0, 0, 0.14);
+      --btn-shadow: 0 6px 0 rgba(0, 0, 0, 0.24);
     }
 
     * {
@@ -36,18 +32,24 @@
       font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     }
 
-    body {
-      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 56%, var(--bg-sky-bottom) 100%);
-      color: var(--text-dark);
-      height: 100vh;
-      height: 100dvh;
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 54%, var(--sky-bottom) 100%);
+      color: var(--stone-dark);
     }
 
-    /* Decoración de fondo prehistórico (sol, nubes, volcán, colinas) */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Escenario SVG de fondo */
     .bg-decor {
       position: fixed;
       inset: 0;
@@ -57,42 +59,48 @@
       z-index: 0;
     }
 
-    /* Canvas para confeti y partículas */
     #confetti-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 90;
+      z-index: 95;
     }
 
     /* ==========================================================================
-       BARRA SUPERIOR HUD (MODOS, VELOCIDAD EN TIEMPO REAL, ACIERTOS, ESTRELLAS)
+       BARRA SUPERIOR HUD
        ========================================================================== */
     .hud-header {
       position: relative;
-      z-index: 30;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 8px;
       padding: 8px 14px;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 4px solid #e7e5e4;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
-    .brand-badge {
+    .hud-group {
       display: flex;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      background: linear-gradient(135deg, #f97316, #ea580c);
+      background: linear-gradient(135deg, #fb923c, #ea580c);
       color: #ffffff;
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-weight: 900;
       font-size: clamp(0.88rem, 1.8vw, 1.05rem);
@@ -100,386 +108,293 @@
       white-space: nowrap;
     }
 
-    .mode-pills {
-      display: flex;
+    .hud-pill {
+      display: inline-flex;
       align-items: center;
       gap: 5px;
+      background: #f5f5f4;
+      border: 3px solid #d6d3d1;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--stone-dark);
+      font-variant-numeric: tabular-nums;
     }
 
-    .mode-pill {
-      padding: 5px 11px;
+    .hud-pill.star-pill {
+      background: #fef9c3;
+      border-color: #facc15;
+      color: #854d0e;
+    }
+
+    .stage-chip {
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      color: #0369a1;
+      padding: 4px 11px;
       border-radius: 999px;
-      border: 2.5px solid #d6d3d1;
-      background: #f5f5f4;
-      color: #57534e;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: all 0.16s ease;
+      font-weight: 900;
+      font-size: 0.82rem;
       white-space: nowrap;
     }
 
-    .mode-pill:hover {
-      border-color: #38bdf8;
-      color: #0369a1;
-    }
-
-    .mode-pill.active {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      border-color: #0369a1;
-      color: #ffffff;
-      box-shadow: 0 3px 0 #075985;
-      transform: translateY(-1px);
-    }
-
-    .speed-control-bar {
-      display: flex;
+    /* Control rápido de velocidad en el HUD */
+    .hud-speed-box {
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #f5f5f4;
-      border: 2.5px solid #d6d3d1;
+      border: 2px solid #d6d3d1;
       border-radius: 999px;
       padding: 3px 8px;
     }
 
-    .speed-label {
-      font-size: 0.74rem;
-      font-weight: 900;
-      color: #57534e;
-    }
-
-    .speed-btn {
+    .hud-speed-btn {
       border: none;
       background: transparent;
       color: #57534e;
       font-weight: 800;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       padding: 3px 7px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
 
-    .speed-btn.active {
-      background: linear-gradient(180deg, #fb923c, #ea580c);
+    .hud-speed-btn.active {
+      background: #0284c7;
       color: #ffffff;
-      box-shadow: 0 2px 0 #9a3412;
     }
 
-    .speed-slider {
+    .hud-speed-slider {
       width: 68px;
-      accent-color: #ea580c;
+      accent-color: #0284c7;
       cursor: pointer;
     }
 
-    .speed-val {
-      font-size: 0.76rem;
-      font-weight: 900;
-      color: #9a3412;
-      min-width: 32px;
-      text-align: center;
-    }
-
-    .hud-stats {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stat-chip {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #fafaf9;
-      border: 2.5px solid #e7e5e4;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 900;
-      font-size: 0.85rem;
-      color: #292524;
-    }
-
-    .stat-chip.stars {
-      background: #fef9c3;
-      border-color: #facc15;
-      color: #854d0e;
-    }
-
-    .stat-chip.streak {
-      background: #ffedd5;
-      border-color: #fb923c;
-      color: #9a3412;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+    .hud-btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 12px;
       border: none;
       background: #f5f5f4;
-      border-bottom: 3.5px solid #d6d3d1;
-      font-size: 1.05rem;
+      border-bottom: 4px solid #d6d3d1;
+      color: var(--stone-dark);
+      font-weight: 900;
+      font-size: 0.85rem;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.1s;
+      gap: 5px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      white-space: nowrap;
     }
 
-    .icon-btn:active {
-      transform: translateY(2px);
+    .hud-btn:hover { filter: brightness(1.04); }
+    .hud-btn:active {
+      transform: translateY(3px);
       border-bottom-width: 1px;
     }
 
-    .icon-btn.muted {
+    .hud-btn.fs-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-bottom-color: #075985;
+      color: #ffffff;
+    }
+
+    .hud-btn.fs-btn.active {
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      border-bottom-color: #7f1d1d;
+    }
+
+    .hud-btn.muted {
       opacity: 0.55;
       background: #fee2e2;
       border-bottom-color: #fca5a5;
     }
 
     /* ==========================================================================
-       PISTA DE CAÍDA DE LA FICHA / ROCA DE LECTURA RÁPIDA
+       ARENA DE LECTURA RÁPIDA: FICHA CAYENDO + 3 OPCIONES EN LA PARTE INFERIOR
        ========================================================================== */
-    .fall-arena {
+    .play-arena {
       position: relative;
+      z-index: 10;
       flex: 1;
       width: 100%;
       min-height: 0;
-      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 10px;
       overflow: hidden;
     }
 
-    .stage-banner {
+    .falling-track {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      min-height: 150px;
+      overflow: hidden;
+    }
+
+    .ground-danger-line {
       position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      background: rgba(255, 255, 255, 0.9);
-      border: 3px solid #292524;
+      left: 4%;
+      right: 4%;
+      bottom: 2px;
+      height: 6px;
       border-radius: 999px;
-      padding: 4px 16px;
-      font-weight: 900;
-      font-size: 0.82rem;
-      color: #1c1917;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
-      white-space: nowrap;
-      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #ef4444, #dc2626, #ef4444, transparent);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
     }
 
-    .stage-toast {
-      position: absolute;
-      top: 48%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.85);
-      z-index: 25;
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #ffffff;
-      border: 4px solid #14532d;
-      border-radius: 24px;
-      padding: 12px 24px;
-      font-weight: 900;
-      font-size: clamp(1.05rem, 2.5vw, 1.4rem);
-      box-shadow: 0 8px 0 #14532d, 0 16px 30px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      text-align: center;
-    }
-
-    .stage-toast.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    /* Ficha / Roca que cae de arriba hacia abajo */
-    .falling-stone-card {
+    /* Ficha prehistórica que cae con las sílabas guía */
+    .falling-syllable-card {
       position: absolute;
       top: 0;
       left: 50%;
-      transform: translate3d(-50%, -140px, 0);
-      min-width: clamp(190px, 34vw, 290px);
-      padding: 14px 24px;
+      transform: translate3d(-50%, 0, 0);
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 5px solid #b45309;
+      border-bottom-width: 8px;
       border-radius: 26px;
-      background: linear-gradient(180deg, #fafaf9 0%, #e7e5e4 78%, #d6d3d1 100%);
-      border: 5px solid #44403c;
-      box-shadow: 0 9px 0 #292524, 0 16px 28px rgba(0, 0, 0, 0.24);
+      padding: 12px 26px;
+      box-shadow: var(--card-shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 4px;
       will-change: transform;
-      z-index: 15;
+      z-index: 12;
+      min-width: min(280px, 86vw);
     }
 
-    .falling-stone-card.urgent {
+    .falling-syllable-card.danger {
       border-color: #dc2626;
-      box-shadow: 0 9px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.55);
+      background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
     }
 
-    .falling-stone-card.hit-correct {
-      background: linear-gradient(180deg, #dcfce7, #86efac);
-      border-color: #15803d;
-      box-shadow: 0 9px 0 #14532d, 0 0 26px rgba(34, 197, 94, 0.65);
-    }
-
-    .falling-stone-card.hit-wrong {
-      background: linear-gradient(180deg, #fee2e2, #fca5a5);
-      border-color: #b91c1c;
-      box-shadow: 0 9px 0 #7f1d1d, 0 0 26px rgba(239, 68, 68, 0.65);
-    }
-
-    .stone-tag {
+    .card-kicker {
       font-size: 0.72rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #78716c;
-      background: rgba(255, 255, 255, 0.75);
-      padding: 2px 10px;
-      border-radius: 999px;
+      letter-spacing: 0.08em;
+      color: #b45309;
     }
 
-    .stone-cue {
-      font-size: clamp(1.45rem, 3.6vw, 2.2rem);
+    .syllable-target {
+      font-size: clamp(1.75rem, 4.5vw, 2.65rem);
       font-weight: 900;
       color: #1c1917;
-      letter-spacing: 0.04em;
-      text-align: center;
-      line-height: 1.15;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
     }
 
-    .stone-sub {
-      font-size: 0.8rem;
+    .card-sub {
+      font-size: 0.78rem;
       font-weight: 800;
-      color: #9a3412;
+      color: #78716c;
     }
 
-    .ground-strip {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 12px;
-      background: repeating-linear-gradient(
-        -45deg,
-        #ef4444,
-        #ef4444 12px,
-        #fef08a 12px,
-        #fef08a 24px
-      );
-      border-top: 2px solid #7f1d1d;
-      z-index: 14;
-    }
-
-    /* ==========================================================================
-       ZONA DE 3 OPCIONES GRANDES E INTUITIVAS (LECTURA RÁPIDA)
-       ========================================================================== */
+    /* Franja de 3 opciones grandes en la parte inferior de la arena */
     .options-dock {
       position: relative;
-      z-index: 20;
+      z-index: 15;
       width: 100%;
-      padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      border-top: 4px solid #e7e5e4;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
+      max-width: 820px;
+      margin: 8px auto 0;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid #e7e5e4;
+      border-radius: 24px;
+      padding: 12px 14px;
+      box-shadow: var(--card-shadow);
       flex-shrink: 0;
     }
 
-    .options-prompt {
+    .options-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
       font-size: 0.85rem;
       font-weight: 900;
-      color: #44403c;
-      text-align: center;
+      color: #57534e;
+      padding: 0 4px;
     }
 
     .options-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      width: 100%;
-      max-width: 820px;
     }
 
-    .option-choice-btn {
-      background: linear-gradient(180deg, #ffffff, #f5f5f4);
-      border: 4px solid #292524;
+    .word-choice-btn {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f5f4 100%);
+      border: 4px solid #cbd5e1;
       border-bottom-width: 7px;
       border-radius: 20px;
-      padding: 12px 10px;
+      padding: 14px 10px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, border-color 0.15s ease;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .option-choice-btn:hover:not(:disabled) {
+    .word-choice-btn:hover:not(:disabled) {
       transform: translateY(-3px);
       border-color: #0284c7;
-      background: #f0f9ff;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
     }
 
-    .option-choice-btn:active:not(:disabled) {
+    .word-choice-btn:active:not(:disabled) {
       transform: translateY(3px);
-      border-bottom-width: 4px;
+      border-bottom-width: 3px;
     }
 
-    .option-choice-btn:disabled {
-      cursor: default;
-    }
-
-    .option-key-badge {
-      font-size: 0.68rem;
+    .word-choice-btn .key-badge {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 0.7rem;
       font-weight: 900;
-      color: #78716c;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      background: #e7e5e4;
+      color: #57534e;
+      padding: 1px 6px;
+      border-radius: 8px;
     }
 
-    .option-word-text {
-      font-size: clamp(1.25rem, 2.8vw, 1.8rem);
+    .word-choice-btn .option-word {
+      font-size: clamp(1.2rem, 2.8vw, 1.65rem);
       font-weight: 900;
       color: #1c1917;
-      line-height: 1.15;
+      letter-spacing: 0.02em;
     }
 
-    .option-choice-btn.state-correct {
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      border-color: #14532d;
-      color: #ffffff;
-      animation: bounceHit 0.35s ease;
+    .word-choice-btn.correct {
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      border-color: #16a34a;
+      color: #14532d;
+      animation: popCorrect 0.35s ease;
     }
 
-    .option-choice-btn.state-correct .option-word-text,
-    .option-choice-btn.state-correct .option-key-badge {
-      color: #ffffff;
-    }
-
-    .option-choice-btn.state-wrong {
-      background: linear-gradient(180deg, #f87171, #dc2626);
-      border-color: #7f1d1d;
-      color: #ffffff;
+    .word-choice-btn.wrong {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      border-color: #dc2626;
+      color: #7f1d1d;
       animation: shakeWrong 0.35s ease;
     }
 
-    .option-choice-btn.state-wrong .option-word-text,
-    .option-choice-btn.state-wrong .option-key-badge {
-      color: #ffffff;
-    }
-
-    @keyframes bounceHit {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.07); }
-      100% { transform: scale(1); }
+    @keyframes popCorrect {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
 
     @keyframes shakeWrong {
@@ -489,38 +404,32 @@
     }
 
     /* ==========================================================================
-       PANEL INFERIOR FIJO: PERSONAJE CAVERNÍCOLA UGA Y GLOBO DE DIÁLOGO
+       PRADERA INFERIOR CON EL PERSONAJE CAVERNÍCOLA UGA
        ========================================================================== */
     .guide-dock {
       position: relative;
-      z-index: 30;
+      z-index: 20;
       width: 100%;
       background: linear-gradient(180deg, #16a34a 0%, #15803d 20%, #78350f 21%, #451a03 100%);
       border-top: 5px solid #22c55e;
-      padding: 8px 16px 10px 16px;
+      padding: 8px 16px 10px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       gap: 14px;
       flex-shrink: 0;
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
     }
 
     .caveman-wrapper {
       position: relative;
-      width: clamp(94px, 13vw, 132px);
-      height: clamp(104px, 14.5vw, 148px);
+      width: clamp(96px, 13vw, 136px);
+      height: clamp(104px, 14vw, 146px);
       flex-shrink: 0;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      margin-top: -42px;
+      margin-top: -46px;
       cursor: pointer;
-      transition: transform 0.2s;
-    }
-
-    .caveman-wrapper:hover {
-      transform: scale(1.05);
     }
 
     .caveman-visual {
@@ -528,24 +437,24 @@
       height: 100%;
       object-fit: contain;
       object-position: bottom center;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.42));
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
       transform-origin: bottom center;
     }
 
     .caveman-wrapper.talking .caveman-visual {
-      animation: cavemanTalk 0.34s infinite alternate ease-in-out;
+      animation: ugaTalk 0.34s infinite alternate ease-in-out;
     }
 
     .caveman-wrapper.celebrating .caveman-visual {
-      animation: cavemanJump 0.45s infinite alternate ease-out;
+      animation: ugaJump 0.48s infinite alternate ease-out;
     }
 
-    @keyframes cavemanTalk {
+    @keyframes ugaTalk {
       0% { transform: scaleY(1) rotate(-1.5deg); }
       100% { transform: scaleY(1.04) translateY(-3px) rotate(1.5deg); }
     }
 
-    @keyframes cavemanJump {
+    @keyframes ugaJump {
       0% { transform: translateY(0) scale(1); }
       100% { transform: translateY(-14px) scale(1.06); }
     }
@@ -555,15 +464,15 @@
       background: #ffffff;
       border: 4px solid #292524;
       border-radius: 20px;
-      padding: 9px 16px;
+      padding: 10px 16px;
       max-width: 680px;
       width: 100%;
-      min-height: 62px;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
     }
 
     .speech-bubble::before {
@@ -571,8 +480,6 @@
       position: absolute;
       left: -16px;
       bottom: 16px;
-      width: 0;
-      height: 0;
       border-top: 10px solid transparent;
       border-bottom: 10px solid transparent;
       border-right: 16px solid #292524;
@@ -583,366 +490,682 @@
       position: absolute;
       left: -11px;
       bottom: 19px;
-      width: 0;
-      height: 0;
       border-top: 7px solid transparent;
       border-bottom: 7px solid transparent;
       border-right: 12px solid #ffffff;
     }
 
     .speech-text {
-      font-size: clamp(0.92rem, 2vw, 1.15rem);
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
       font-weight: 800;
       color: #1c1917;
       line-height: 1.25;
     }
 
-    .speak-repeat-btn {
-      width: 38px;
-      height: 38px;
+    .repeat-voice-btn {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
       background: #fef08a;
-      border-bottom: 3.5px solid #eab308;
+      border-bottom: 4px solid #eab308;
       font-size: 1.15rem;
       cursor: pointer;
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .speak-repeat-btn:active {
-      transform: translateY(2px);
-      border-bottom-width: 1px;
     }
 
     /* ==========================================================================
-       MODAL DE INICIO / RESUMEN
+       MODAL INICIAL RÁPIDO Y PANTALLA DE RESULTADOS
        ========================================================================== */
-    .overlay-modal {
+    .setup-overlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(28, 25, 23, 0.65);
-      backdrop-filter: blur(5px);
+      background: rgba(28, 25, 23, 0.58);
+      backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .overlay-modal.hidden {
+    .setup-overlay.hidden {
       display: none;
     }
 
-    .modal-card {
+    .setup-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 580px;
+      max-height: 92dvh;
+      overflow-y: auto;
       background: #ffffff;
       border: 5px solid #292524;
       border-radius: 28px;
-      padding: 22px;
+      padding: 20px 22px;
       box-shadow: var(--card-shadow);
-      text-align: center;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .modal-title {
-      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+    .setup-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .setup-title {
+      font-size: clamp(1.35rem, 3.2vw, 1.85rem);
       font-weight: 900;
       color: #1c1917;
     }
 
-    .modal-sub {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #57534e;
-      line-height: 1.35;
+    .step-box {
+      background: #fafaf9;
+      border: 3px solid #e7e5e4;
+      border-radius: 20px;
+      padding: 12px 14px;
     }
 
-    .big-btn {
-      padding: 12px 22px;
-      border-radius: 18px;
-      border: none;
+    .step-label {
+      font-size: 0.85rem;
       font-weight: 900;
-      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #57534e;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pick-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 3px solid #d6d3d1;
+      border-bottom-width: 5px;
+      background: #ffffff;
+      color: #292524;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .pick-btn small {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #78716c;
+    }
+
+    .pick-btn.selected {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-color: #0369a1;
       color: #ffffff;
+    }
+
+    .pick-btn.selected small {
+      color: #e0f2fe;
+    }
+
+    /* Fila de cantidad configurable de palabras por partida */
+    .word-count-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #f97316;
+      cursor: pointer;
+    }
+
+    .go-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border-bottom: 6px solid #14532d;
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
       cursor: pointer;
       box-shadow: var(--btn-shadow);
-      transition: transform 0.12s ease, filter 0.14s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .big-btn:hover {
-      filter: brightness(1.05);
-      transform: translateY(-2px);
+    .go-btn:hover { filter: brightness(1.05); transform: translateY(-2px); }
+    .go-btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+
+    .toast-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 30;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 3px solid #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      white-space: nowrap;
     }
 
-    .big-btn:active {
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       PANTALLA FINAL FESTIVA DE CELEBRACIÓN Y RECONOCIMIENTO
+       ========================================================================== */
+    .victory-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(28, 25, 23, 0.62);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .victory-overlay.hidden {
+      display: none;
+    }
+
+    .victory-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 36%);
+      border: 5px solid #292524;
+      border-radius: 28px;
+      padding: 20px 22px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .victory-medal {
+      font-size: clamp(3rem, 7vw, 4.2rem);
+      line-height: 1.05;
+    }
+
+    .victory-title {
+      font-size: clamp(1.45rem, 3.4vw, 2rem);
+      font-weight: 900;
+      color: #15803d;
+    }
+
+    .victory-subtitle {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #57534e;
+    }
+
+    .victory-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .victory-stat-box {
+      background: #fafaf9;
+      border: 3px solid #e7e5e4;
+      border-radius: 18px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .victory-stat-val {
+      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      font-weight: 900;
+      color: #1c1917;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .victory-stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #78716c;
+    }
+
+    .victory-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .secondary-go-btn {
+      padding: 13px 16px;
+      border-radius: 18px;
+      border: 3px solid #cbd5e1;
+      border-bottom-width: 6px;
+      background: #f5f5f4;
+      color: #1c1917;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .secondary-go-btn:hover { background: #e7e5e4; }
+    .secondary-go-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.24);
+      border-bottom-width: 2px;
     }
 
-    .btn-green {
-      background: linear-gradient(180deg, #4ade80, #16a34a);
-      border-bottom: 5px solid #14532d;
-    }
-
-    .btn-orange {
-      background: linear-gradient(180deg, #fb923c, #ea580c);
-      border-bottom: 5px solid #9a3412;
-    }
-
-    @media (max-width: 640px) {
-      .speed-slider {
-        width: 48px;
-      }
-      .options-grid {
-        gap: 8px;
-      }
-      .option-choice-btn {
-        padding: 10px 6px;
-        border-radius: 16px;
-      }
-      .caveman-wrapper {
-        width: 82px;
-        height: 94px;
-        margin-top: -28px;
-      }
+    @media (max-width: 680px) {
+      .preset-row { grid-template-columns: repeat(2, 1fr); }
+      .word-count-row { grid-template-columns: repeat(2, 1fr); }
+      .mode-row { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; gap: 8px; }
+      .word-choice-btn { padding: 11px 10px; }
+      .hud-speed-slider { width: 52px; }
+      .caveman-wrapper { width: 84px; height: 94px; margin-top: -32px; }
+      .victory-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <!-- Escenario prehistórico SVG -->
+    <svg class="bg-decor" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <circle cx="1270" cy="120" r="72" fill="#fde047" opacity="0.88" />
+      <circle cx="1270" cy="120" r="94" fill="#fef08a" opacity="0.38" />
+      <g fill="#ffffff" opacity="0.85">
+        <circle cx="190" cy="125" r="34" /><circle cx="228" cy="115" r="44" /><circle cx="270" cy="128" r="30" />
+        <circle cx="740" cy="95" r="26" /><circle cx="774" cy="88" r="34" /><circle cx="806" cy="98" r="24" />
+      </g>
+      <polygon points="1030,790 1165,465 1245,465 1385,790" fill="#a8a29e" opacity="0.45" />
+      <polygon points="1165,465 1245,465 1224,510 1205,495 1185,515" fill="#f97316" opacity="0.62" />
+      <ellipse cx="320" cy="850" rx="560" ry="180" fill="#86efac" opacity="0.55" />
+      <ellipse cx="1140" cy="855" rx="620" ry="190" fill="#4ade80" opacity="0.5" />
+    </svg>
 
-  <!-- Fondo prehistórico decorativo -->
-  <svg class="bg-decor" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-    <circle cx="1280" cy="120" r="75" fill="#fde047" opacity="0.85" />
-    <circle cx="1280" cy="120" r="95" fill="#fef08a" opacity="0.35" />
-    <g fill="#ffffff" opacity="0.85">
-      <circle cx="200" cy="130" r="35"/><circle cx="240" cy="120" r="45"/><circle cx="285" cy="132" r="32"/>
-      <circle cx="760" cy="95" r="28"/><circle cx="795" cy="88" r="36"/><circle cx="830" cy="98" r="26"/>
-    </g>
-    <polygon points="1020,780 1160,460 1240,460 1380,780" fill="#a8a29e" opacity="0.45"/>
-    <polygon points="1160,460 1240,460 1220,505 1200,490 1180,510" fill="#f97316" opacity="0.6"/>
-    <ellipse cx="300" cy="840" rx="550" ry="180" fill="#86efac" opacity="0.55"/>
-    <ellipse cx="1150" cy="850" rx="600" ry="190" fill="#4ade80" opacity="0.5"/>
-  </svg>
+    <canvas id="confetti-canvas"></canvas>
 
-  <!-- Canvas de Confeti -->
-  <canvas id="confetti-canvas"></canvas>
+    <!-- ======================================================================
+         BARRA SUPERIOR HUD
+         ====================================================================== -->
+    <header class="hud-header">
+      <div class="hud-group">
+        <div class="brand-badge">🦴 Lectura Rápida</div>
+        <div class="hud-pill" title="Aciertos">✅ <span id="hitsDisplay">0</span></div>
+        <div class="hud-pill" title="Racha actual">🔥 <span id="streakDisplay">0</span></div>
+        <div class="hud-pill star-pill" title="Estrellas">⭐ <span id="starsDisplay">0</span></div>
+        <span class="stage-chip" id="stageChip">2 Sílabas</span>
+      </div>
 
-  <!-- BARRA SUPERIOR HUD -->
-  <header class="hud-header">
-    <div class="brand-badge">
-      🦴 <span>Lectura Rápida</span>
-    </div>
+      <div class="hud-group">
+        <div class="hud-speed-box" title="Cambiar velocidad al instante">
+          <button type="button" class="hud-speed-btn" data-speed="0.55">Lento</button>
+          <button type="button" class="hud-speed-btn active" data-speed="1.0">Normal</button>
+          <button type="button" class="hud-speed-btn" data-speed="1.5">Rápido</button>
+          <button type="button" class="hud-speed-btn" data-speed="2.05">Turbo</button>
+          <input type="range" id="hudSpeedSlider" class="hud-speed-slider" min="0.4" max="2.6" step="0.05" value="1.0" />
+          <span id="hudSpeedText" style="font-size:0.75rem; font-weight:900; min-width:34px;">1.0x</span>
+        </div>
 
-    <!-- Selector de modo: 2 Sílabas, 3 Sílabas, Progresivo -->
-    <div class="mode-pills" role="group" aria-label="Modo de sílabas">
-      <button type="button" class="mode-pill" data-mode="two">2 Sílabas</button>
-      <button type="button" class="mode-pill" data-mode="three">3 Sílabas</button>
-      <button type="button" class="mode-pill active" data-mode="progressive">2 → 3 Progresivo</button>
-    </div>
+        <button type="button" class="hud-btn" id="openSettingsBtn" title="Configurar velocidad y sílabas">⚙️ Ajustes</button>
+        <button type="button" class="hud-btn fs-btn" id="fullscreenBtn" title="Pantalla completa">
+          <span id="fsIcon">⛶</span> <span id="fsLabel">Pantalla completa</span>
+        </button>
+        <button type="button" class="hud-btn" id="voiceBtn" title="Voz de Uga">🗣️</button>
+        <button type="button" class="hud-btn" id="sfxBtn" title="Efectos de sonido">🔊</button>
+      </div>
+    </header>
 
-    <!-- Control de velocidad ajustable en tiempo real -->
-    <div class="speed-control-bar" title="Ajusta la velocidad de caída en tiempo real">
-      <span class="speed-label">VEL:</span>
-      <button type="button" class="speed-btn" data-speed="0.65">Lento</button>
-      <button type="button" class="speed-btn active" data-speed="1.0">Normal</button>
-      <button type="button" class="speed-btn" data-speed="1.45">Rápido</button>
-      <button type="button" class="speed-btn" data-speed="1.95">Turbo</button>
-      <input
-        id="speed-slider"
-        class="speed-slider"
-        type="range"
-        min="0.4"
-        max="2.4"
-        step="0.05"
-        value="1.0"
-        aria-label="Velocidad de caída"
-      />
-      <span id="speed-val" class="speed-val">1.0x</span>
-    </div>
+    <!-- ======================================================================
+         ARENA PRINCIPAL: FICHA CAYENDO Y 3 OPCIONES INFERIORES
+         ====================================================================== -->
+    <main class="play-arena" id="playArena">
+      <div class="toast-banner" id="toastBanner">¡Ahora palabras de 3 sílabas!</div>
 
-    <!-- Contadores de aciertos, racha, estrellas y audio -->
-    <div class="hud-stats">
-      <div class="stat-chip" title="Aciertos">✅ <span id="hits-count">0</span></div>
-      <div class="stat-chip streak" title="Racha actual">🔥 <span id="streak-count">0</span></div>
-      <div class="stat-chip stars" title="Estrellas">⭐ <span id="stars-count">0</span></div>
-      <button type="button" id="toggle-voice-btn" class="icon-btn" title="Voz de Uga">🗣️</button>
-      <button type="button" id="toggle-sfx-btn" class="icon-btn" title="Efectos de sonido">🔊</button>
-      <button type="button" id="pause-btn" class="icon-btn" title="Pausar / Reanudar">⏸️</button>
-    </div>
-  </header>
+      <div class="falling-track" id="fallingTrack">
+        <div class="falling-syllable-card" id="fallingCard">
+          <span class="card-kicker" id="cardKicker">Lee las sílabas</span>
+          <div class="syllable-target" id="syllableTarget">ca - sa</div>
+          <span class="card-sub" id="cardSub">2 sílabas</span>
+        </div>
+        <div class="ground-danger-line"></div>
+      </div>
 
-  <!-- PISTA DE CAÍDA DE LA FICHA / ROCA -->
-  <main class="fall-arena" id="fall-arena">
-    <div class="stage-banner" id="stage-banner">Etapa: 2 Sílabas (0/10 para 3 sílabas)</div>
-    <div class="stage-toast" id="stage-toast">🎉 ¡Subiste a palabras de 3 sílabas!</div>
+      <section class="options-dock" aria-label="Opciones de palabras">
+        <div class="options-header">
+          <span>👇 Elige la palabra correcta (clic, toque o teclas 1, 2, 3)</span>
+          <span id="progressHint">Palabra 1 / 15</span>
+        </div>
+        <div class="options-grid" id="optionsGrid">
+          <button type="button" class="word-choice-btn" data-index="0">
+            <span class="key-badge">1</span>
+            <span class="option-word" id="optWord0">casa</span>
+          </button>
+          <button type="button" class="word-choice-btn" data-index="1">
+            <span class="key-badge">2</span>
+            <span class="option-word" id="optWord1">mesa</span>
+          </button>
+          <button type="button" class="word-choice-btn" data-index="2">
+            <span class="key-badge">3</span>
+            <span class="option-word" id="optWord2">luna</span>
+          </button>
+        </div>
+      </section>
+    </main>
 
-    <div class="falling-stone-card" id="falling-card">
-      <span class="stone-tag" id="stone-tag">ROCA DE LECTURA · 2 SÍLABAS</span>
-      <div class="stone-cue" id="stone-cue">ca - sa</div>
-      <div class="stone-sub" id="stone-sub">¡Elige la palabra correcta abajo!</div>
-    </div>
+    <!-- ======================================================================
+         PRADERA INFERIOR CON EL CAVERNÍCOLA UGA
+         ====================================================================== -->
+    <footer class="guide-dock">
+      <div class="caveman-wrapper" id="cavemanWrapper" title="¡Tócame para repetir!">
+        <img
+          id="cavemanImg"
+          class="caveman-visual"
+          src="https://raw.githubusercontent.com/gaby-mendozae/gme-python/main/primaria_caver.png"
+          alt="Uga el Cavernícola"
+        />
+        <svg id="cavemanSvg" class="caveman-visual" style="display:none;" viewBox="0 0 200 200">
+          <g transform="rotate(-18 165 130)">
+            <path d="M155,155 L162,95 Q168,65 182,70 Q195,78 182,105 L168,158 Z" fill="#b45309" stroke="#451a03" stroke-width="4" />
+          </g>
+          <path d="M58,135 Q100,115 142,135 L150,192 L50,192 Z" fill="#f97316" stroke="#451a03" stroke-width="4" />
+          <circle cx="82" cy="158" r="6" fill="#78350f" />
+          <circle cx="118" cy="170" r="7" fill="#78350f" />
+          <circle cx="100" cy="92" r="44" fill="#fdba74" stroke="#451a03" stroke-width="4" />
+          <path d="M52,85 Q45,50 75,45 Q95,28 115,42 Q148,40 148,82 Q132,62 100,64 Q68,62 52,85 Z" fill="#451a03" />
+          <circle cx="84" cy="88" r="6.5" fill="#1c1917" />
+          <circle cx="116" cy="88" r="6.5" fill="#1c1917" />
+          <path d="M84,111 Q100,126 116,111" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
 
-    <div class="ground-strip"></div>
-  </main>
+      <div class="speech-bubble">
+        <div class="speech-text" id="speechText">¡Uga! Elige la velocidad y las sílabas y ¡a leer rápido!</div>
+        <button type="button" class="repeat-voice-btn" id="repeatVoiceBtn" title="Escuchar de nuevo">🔊</button>
+      </div>
+    </footer>
+  </div>
 
-  <!-- 3 OPCIONES GRANDES PARA ELEGIR LA PALABRA CORRECTA -->
-  <section class="options-dock" aria-label="Opciones de lectura rápida">
-    <div class="options-prompt">👇 Toca o presiona 1, 2 o 3 para elegir la palabra correcta antes de que caiga:</div>
-    <div class="options-grid" id="options-grid">
-      <button type="button" class="option-choice-btn" data-index="0">
-        <span class="option-key-badge">Opción 1</span>
-        <span class="option-word-text" id="opt-text-0">casa</span>
-      </button>
-      <button type="button" class="option-choice-btn" data-index="1">
-        <span class="option-key-badge">Opción 2</span>
-        <span class="option-word-text" id="opt-text-1">cosa</span>
-      </button>
-      <button type="button" class="option-choice-btn" data-index="2">
-        <span class="option-key-badge">Opción 3</span>
-        <span class="option-word-text" id="opt-text-2">caza</span>
-      </button>
-    </div>
-  </section>
+  <!-- ========================================================================
+       PANTALLA INICIAL DE CONFIGURACIÓN RÁPIDA (1 PASO -> ¡A JUGAR!)
+       ======================================================================== -->
+  <div class="setup-overlay" id="setupOverlay">
+    <div class="setup-card">
+      <div class="setup-top-row">
+        <h1 class="setup-title">🦴 Lectura Rápida con Uga</h1>
+        <button type="button" class="hud-btn fs-btn" id="modalFullscreenBtn">
+          <span id="modalFsIcon">⛶</span> <span id="modalFsLabel">Pantalla completa</span>
+        </button>
+      </div>
 
-  <!-- PANEL INFERIOR DEL PERSONAJE CAVERNÍCOLA UGA -->
-  <footer class="guide-dock">
-    <div class="caveman-wrapper" id="caveman-wrapper" title="¡Haz clic para escuchar a Uga!">
-      <img
-        id="caveman-img"
-        class="caveman-visual"
-        src="https://raw.githubusercontent.com/gaby-mendozae/gme-python/main/primaria_caver.png"
-        alt="Uga el Cavernícola"
-      />
-      <svg id="caveman-svg" class="caveman-visual" style="display: none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <g transform="rotate(-18 165 130)">
-          <path d="M155,155 L162,95 Q168,65 182,70 Q195,78 182,105 L168,158 Z" fill="#b45309" stroke="#451a03" stroke-width="4"/>
-          <circle cx="177" cy="78" r="3" fill="#78350f"/>
-        </g>
-        <path d="M58,135 Q100,115 142,135 L150,192 L50,192 Z" fill="#f97316" stroke="#451a03" stroke-width="4"/>
-        <circle cx="80" cy="155" r="6" fill="#78350f"/>
-        <circle cx="118" cy="168" r="7" fill="#78350f"/>
-        <circle cx="95" cy="178" r="5" fill="#78350f"/>
-        <path d="M68,132 L138,175" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
-        <circle cx="100" cy="92" r="44" fill="#fdba74" stroke="#451a03" stroke-width="4"/>
-        <path d="M52,85 Q45,50 75,45 Q95,28 115,42 Q148,40 148,82 Q132,62 100,64 Q68,62 52,85 Z" fill="#451a03"/>
-        <g transform="translate(122, 34) rotate(25)">
-          <rect x="4" y="4" width="24" height="8" rx="4" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
-          <circle cx="4" cy="4" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
-          <circle cx="4" cy="12" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
-          <circle cx="28" cy="4" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
-          <circle cx="28" cy="12" r="4.5" fill="#fafaf9" stroke="#451a03" stroke-width="2.5"/>
-        </g>
-        <path d="M74,76 Q84,71 92,76" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M108,76 Q116,71 126,76" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
-        <circle cx="84" cy="88" r="6.5" fill="#1c1917"/>
-        <circle cx="86" cy="86" r="2.2" fill="#ffffff"/>
-        <circle cx="116" cy="88" r="6.5" fill="#1c1917"/>
-        <circle cx="118" cy="86" r="2.2" fill="#ffffff"/>
-        <ellipse cx="100" cy="99" rx="7" ry="5" fill="#fb923c"/>
-        <path d="M84,111 Q100,126 116,111" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
+      <div class="step-box">
+        <span class="step-label">1. Velocidad de caída</span>
+        <div class="preset-row" id="setupSpeedRow">
+          <button type="button" class="pick-btn" data-speed="0.55">Lento<small>0.55x</small></button>
+          <button type="button" class="pick-btn selected" data-speed="1.0">Normal<small>1.0x</small></button>
+          <button type="button" class="pick-btn" data-speed="1.5">Rápido<small>1.5x</small></button>
+          <button type="button" class="pick-btn" data-speed="2.05">Turbo<small>2.05x</small></button>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:0.8rem; font-weight:800; color:#57534e;">Ajuste fino:</span>
+          <input type="range" id="setupSpeedSlider" min="0.4" max="2.6" step="0.05" value="1.0" />
+          <span id="setupSpeedValue" style="font-weight:900; font-size:0.9rem; color:#ea580c; min-width:42px;">1.0x</span>
+        </div>
+      </div>
 
-    <div class="speech-bubble">
-      <div class="speech-text" id="speech-text">¡Uga! Lee la ficha que cae y elige entre las 3 opciones antes de que toque el suelo.</div>
-      <button type="button" class="speak-repeat-btn" id="repeat-speech-btn" title="Repetir voz">🔊</button>
-    </div>
-  </footer>
+      <div class="step-box">
+        <span class="step-label">2. Sílabas</span>
+        <div class="mode-row" id="setupModeRow">
+          <button type="button" class="pick-btn selected" data-mode="progressive">
+            Progresivo<small>Primero 2 → luego 3</small>
+          </button>
+          <button type="button" class="pick-btn" data-mode="two">
+            2 Sílabas<small>85+ palabras</small>
+          </button>
+          <button type="button" class="pick-btn" data-mode="three">
+            3 Sílabas<small>85+ palabras</small>
+          </button>
+        </div>
+      </div>
 
-  <!-- MODAL DE INICIO -->
-  <div class="overlay-modal" id="start-modal">
-    <div class="modal-card">
-      <div style="font-size:2.5rem;">🪨📖🦴</div>
-      <h1 class="modal-title">Lectura Rápida con Uga</h1>
-      <p class="modal-sub">
-        La ficha cae de arriba hacia abajo. Lee rápido y elige cuál de las <strong>3 opciones</strong> es la palabra correcta antes de que toque el suelo.
-      </p>
-      <button type="button" class="big-btn btn-green" id="start-btn">¡Empezar Lectura Rápida! ▶</button>
+      <div class="step-box">
+        <span class="step-label">3. Cantidad de palabras por partida</span>
+        <div class="word-count-row" id="setupCountRow">
+          <button type="button" class="pick-btn" data-count="10">10<small>Corta</small></button>
+          <button type="button" class="pick-btn selected" data-count="15">15<small>Clásica</small></button>
+          <button type="button" class="pick-btn" data-count="20">20<small>Reto</small></button>
+          <button type="button" class="pick-btn" data-count="25">25<small>Experto</small></button>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:0.8rem; font-weight:800; color:#57534e;">Palabras:</span>
+          <input type="range" id="setupCountSlider" min="5" max="40" step="1" value="15" />
+          <span id="setupCountValue" style="font-weight:900; font-size:0.9rem; color:#0284c7; min-width:42px;">15</span>
+        </div>
+      </div>
+
+      <button type="button" class="go-btn" id="startPlayBtn">¡A jugar! 🚀</button>
     </div>
   </div>
 
-  <!-- MODAL DE PAUSA -->
-  <div class="overlay-modal hidden" id="pause-modal">
-    <div class="modal-card">
-      <h2 class="modal-title">⏸️ Juego en Pausa</h2>
-      <p class="modal-sub">Puedes cambiar el modo o la velocidad en la barra superior cuando quieras.</p>
-      <button type="button" class="big-btn btn-orange" id="resume-btn">Continuar Jugando ▶</button>
+  <!-- ========================================================================
+       PANTALLA FINAL FESTIVA DE CELEBRACIÓN Y LOGRO
+       ======================================================================== -->
+  <div class="victory-overlay hidden" id="victoryOverlay">
+    <div class="victory-card">
+      <div class="victory-medal" id="victoryMedal">🏆🦖🎉</div>
+      <h2 class="victory-title" id="victoryTitle">¡Increíble lectura rápida!</h2>
+      <p class="victory-subtitle" id="victorySubtitle">Completaste todas las palabras de la partida.</p>
+
+      <div class="victory-stats-grid">
+        <div class="victory-stat-box">
+          <span class="victory-stat-val" id="statAccuracy">15 / 15</span>
+          <span class="victory-stat-lbl">Aciertos</span>
+        </div>
+        <div class="victory-stat-box">
+          <span class="victory-stat-val" id="statPercent">100%</span>
+          <span class="victory-stat-lbl">Precisión</span>
+        </div>
+        <div class="victory-stat-box">
+          <span class="victory-stat-val" id="statStars">⭐ +3</span>
+          <span class="victory-stat-lbl">Estrellas</span>
+        </div>
+      </div>
+
+      <div class="victory-actions">
+        <button type="button" class="go-btn" id="playAgainBtn" style="padding:13px 16px; font-size:1.05rem;">
+          🔄 Jugar otra vez
+        </button>
+        <button type="button" class="secondary-go-btn" id="changeConfigBtn">
+          ⚙️ Cambiar configuración
+        </button>
+      </div>
     </div>
   </div>
 
   <script>
     /* ==========================================================================
-       1. BANCO DE PALABRAS (2 Y 3 SÍLABAS) CON OPCIONES DISTRACTORAS PARECIDAS
+       BANCO AMPLIO DE PALABRAS EN ESPAÑOL (+85 DE 2 SÍLABAS Y +85 DE 3 SÍLABAS)
        ========================================================================== */
     const BANK_2_SYLLABLES = [
-      { word: "casa", syllables: "ca - sa", distractors: ["cosa", "caza"] },
-      { word: "luna", syllables: "lu - na", distractors: ["lupa", "loma"] },
-      { word: "mesa", syllables: "me - sa", distractors: ["meta", "masa"] },
-      { word: "pato", syllables: "pa - to", distractors: ["palo", "paso"] },
-      { word: "perro", syllables: "pe - rro", distractors: ["pero", "cerro"] },
-      { word: "libro", syllables: "li - bro", distractors: ["libre", "litro"] },
-      { word: "fuego", syllables: "fue - go", distractors: ["juego", "freno"] },
-      { word: "barco", syllables: "bar - co", distractors: ["banco", "marco"] },
-      { word: "rana", syllables: "ra - na", distractors: ["rama", "rata"] },
-      { word: "nube", syllables: "nu - be", distractors: ["nudo", "sube"] },
-      { word: "tigre", syllables: "ti - gre", distractors: ["triste", "tribu"] },
-      { word: "llave", syllables: "lla - ve", distractors: ["llama", "llueve"] },
-      { word: "pluma", syllables: "plu - ma", distractors: ["plaza", "puma"] },
-      { word: "taza", syllables: "ta - za", distractors: ["tapa", "traza"] },
-      { word: "silla", syllables: "si - lla", distractors: ["siembra", "pila"] },
-      { word: "selva", syllables: "sel - va", distractors: ["seda", "sierra"] }
-    ];
+      { word: "casa", syl: "ca - sa" }, { word: "luna", syl: "lu - na" }, { word: "mesa", syl: "me - sa" },
+      { word: "perro", syl: "pe - rro" }, { word: "gato", syl: "ga - to" }, { word: "libro", syl: "li - bro" },
+      { word: "nube", syl: "nu - be" }, { word: "árbol", syl: "ár - bol" }, { word: "silla", syl: "si - lla" },
+      { word: "agua", syl: "a - gua" }, { word: "fuego", syl: "fue - go" }, { word: "tierra", syl: "tie - rra" },
+      { word: "viento", syl: "vien - to" }, { word: "cielo", syl: "cie - lo" }, { word: "playa", syl: "pla - ya" },
+      { word: "barco", syl: "bar - co" }, { word: "carta", syl: "car - ta" }, { word: "reloj", syl: "re - loj" },
+      { word: "llave", syl: "lla - ve" }, { word: "puerta", syl: "puer - ta" }, { word: "verde", syl: "ver - de" },
+      { word: "rojo", syl: "ro - jo" }, { word: "azul", syl: "a - zul" }, { word: "dulce", syl: "dul - ce" },
+      { word: "fruta", syl: "fru - ta" }, { word: "queso", syl: "que - so" }, { word: "leche", syl: "le - che" },
+      { word: "tigre", syl: "ti - gre" }, { word: "lobo", syl: "lo - bo" }, { word: "pato", syl: "pa - to" },
+      { word: "rana", syl: "ra - na" }, { word: "oso", syl: "o - so" }, { word: "mano", syl: "ma - no" },
+      { word: "dedo", syl: "de - do" }, { word: "boca", syl: "bo - ca" }, { word: "nariz", syl: "na - riz" },
+      { word: "pelo", syl: "pe - lo" }, { word: "ropa", syl: "ro - pa" }, { word: "gorra", syl: "go - rra" },
+      { word: "bolsa", syl: "bol - sa" }, { word: "pluma", syl: "plu - ma" }, { word: "lápiz", syl: "lá - piz" },
+      { word: "papel", syl: "pa - pel" }, { word: "taza", syl: "ta - za" }, { word: "vaso", syl: "va - so" },
+      { word: "plato", syl: "pla - to" }, { word: "cama", syl: "ca - ma" }, { word: "techo", syl: "te - cho" },
+      { word: "suelo", syl: "sue - lo" }, { word: "piedra", syl: "pie - dra" }, { word: "hoja", syl: "ho - ja" },
+      { word: "rama", syl: "ra - ma" }, { word: "bosque", syl: "bos - que" }, { word: "selva", syl: "sel - va" },
+      { word: "isla", syl: "is - la" }, { word: "lago", syl: "la - go" }, { word: "río", syl: "rí - o" },
+      { word: "nieve", syl: "nie - ve" }, { word: "lluvia", syl: "llu - via" }, { word: "rayo", syl: "ra - yo" },
+      { word: "flama", syl: "fla - ma" }, { word: "hueso", syl: "hue - so" }, { word: "cueva", syl: "cue - va" },
+      { word: "roca", syl: "ro - ca" }, { word: "monte", syl: "mon - te" }, { word: "valle", syl: "va - lle" },
+      { word: "campo", syl: "cam - po" }, { word: "tigre", syl: "ti - gre" }, { word: "cabra", syl: "ca - bra" },
+      { word: "cerdo", syl: "cer - do" }, { word: "vaca", syl: "va - ca" }, { word: "gallina", syl: "ga - lli" },
+      { word: "pez", syl: "pez" }, { word: "pulpo", syl: "pul - po" }, { word: "foca", syl: "fo - ca" },
+      { word: "mono", syl: "mo - no" }, { word: "loro", syl: "lo - ro" }, { word: "búho", syl: "bú - ho" },
+      { word: "nido", syl: "ni - do" }, { word: "ala", syl: "a - la" }, { word: "pico", syl: "pi - co" },
+      { word: "cola", syl: "co - la" }, { word: "paso", syl: "pa - so" }, { word: "salto", syl: "sal - to" },
+      { word: "juego", syl: "jue - go" }, { word: "canto", syl: "can - to" }, { word: "baile", syl: "bai - le" },
+      { word: "faro", syl: "fa - ro" }, { word: "vela", syl: "ve - la" }, { word: "remo", syl: "re - mo" }
+    ].filter((item, index, arr) => arr.findIndex((x) => x.word === item.word) === index);
 
     const BANK_3_SYLLABLES = [
-      { word: "pelota", syllables: "pe - lo - ta", distractors: ["paleta", "pilota"] },
-      { word: "ventana", syllables: "ven - ta - na", distractors: ["ventaja", "campana"] },
-      { word: "camino", syllables: "ca - mi - no", distractors: ["canino", "comino"] },
-      { word: "estrella", syllables: "es - tre - lla", distractors: ["estufa", "escala"] },
-      { word: "conejo", syllables: "co - ne - jo", distractors: ["consejo", "cortejo"] },
-      { word: "tortuga", syllables: "tor - tu - ga", distractors: ["tormenta", "tostada"] },
-      { word: "paloma", syllables: "pa - lo - ma", distractors: ["palmera", "pomada"] },
-      { word: "manzana", syllables: "man - za - na", distractors: ["mañana", "mariposa"] },
-      { word: "caballo", syllables: "ca - ba - llo", distractors: ["camello", "candado"] },
-      { word: "guitarra", syllables: "gui - ta - rra", distractors: ["gorila", "gaviota"] },
-      { word: "montaña", syllables: "mon - ta - ña", distractors: ["moneda", "manguera"] },
-      { word: "planeta", syllables: "pla - ne - ta", distractors: ["planta", "platillo"] },
-      { word: "mochila", syllables: "mo - chi - la", distractors: ["moneda", "molino"] },
-      { word: "bandera", syllables: "ban - de - ra", distractors: ["ballena", "batería"] },
-      { word: "tesoro", syllables: "te - so - ro", distractors: ["teléfono", "terreno"] },
-      { word: "cascada", syllables: "cas - ca - da", distractors: ["cazuela", "cabaña"] }
+      { word: "pelota", syl: "pe - lo - ta" }, { word: "ventana", syl: "ven - ta - na" }, { word: "zapato", syl: "za - pa - to" },
+      { word: "camino", syl: "ca - mi - no" }, { word: "estrella", syl: "es - tre - lla" }, { word: "guitarra", syl: "gui - ta - rra" },
+      { word: "montaña", syl: "mon - ta - ña" }, { word: "planeta", syl: "pla - ne - ta" }, { word: "caballo", syl: "ca - ba - llo" },
+      { word: "conejo", syl: "co - ne - jo" }, { word: "tortuga", syl: "tor - tu - ga" }, { word: "ballena", syl: "ba - lle - na" },
+      { word: "paloma", syl: "pa - lo - ma" }, { word: "manzana", syl: "man - za - na" }, { word: "naranja", syl: "na - ran - ja" },
+      { word: "plátano", syl: "plá - ta - no" }, { word: "tomate", syl: "to - ma - te" }, { word: "cebolla", syl: "ce - bo - lla" },
+      { word: "cuchara", syl: "cu - cha - ra" }, { word: "tenedor", syl: "te - ne - dor" }, { word: "cuchillo", syl: "cu - chi - llo" },
+      { word: "espejo", syl: "es - pe - jo" }, { word: "cortina", syl: "cor - ti - na" }, { word: "lámpara", syl: "lám - pa - ra" },
+      { word: "cuaderno", syl: "cua - der - no" }, { word: "mochila", syl: "mo - chi - la" }, { word: "escuela", syl: "es - cue - la" },
+      { word: "maestro", syl: "ma - es - tro" }, { word: "amigo", syl: "a - mi - go" }, { word: "familia", syl: "fa - mi - lia" },
+      { word: "hermano", syl: "her - ma - no" }, { word: "abuelo", syl: "a - bue - lo" }, { word: "cabeza", syl: "ca - be - za" },
+      { word: "sonrisa", syl: "son - ri - sa" }, { word: "corazón", syl: "co - ra - zón" }, { word: "camisa", syl: "ca - mi - sa" },
+      { word: "vestido", syl: "ves - ti - do" }, { word: "sombrero", syl: "som - bre - ro" }, { word: "bandera", syl: "ban - de - ra" },
+      { word: "moneda", syl: "mo - ne - da" }, { word: "tesoro", syl: "te - so - ro" }, { word: "castillo", syl: "cas - ti - llo" },
+      { word: "dragón", syl: "dra - gón" }, { word: "cohete", syl: "co - he - te" }, { word: "galaxia", syl: "ga - lax - ia" },
+      { word: "cometa", syl: "co - me - ta" }, { word: "océano", syl: "o - cé - a - no" }, { word: "desierto", syl: "de - sier - to" },
+      { word: "cascada", syl: "cas - ca - da" }, { word: "semilla", syl: "se - mi - lla" }, { word: "girasol", syl: "gi - ra - sol" },
+      { word: "invierno", syl: "in - vier - no" }, { word: "verano", syl: "ve - ra - no" }, { word: "otoño", syl: "o - to - ño" },
+      { word: "mañana", syl: "ma - ña - na" }, { word: "semana", syl: "se - ma - na" }, { word: "música", syl: "mú - si - ca" },
+      { word: "pintura", syl: "pin - tu - ra" }, { word: "palabra", syl: "pa - la - bra" }, { word: "lectura", syl: "lec - tu - ra" },
+      { word: "volcán", syl: "vol - cá - n" }, { word: "dinosaurio", syl: "di - no - sau" }, { word: "helecho", syl: "he - le - cho" },
+      { word: "lagarto", syl: "la - gar - to" }, { word: "cangrejo", syl: "can - gre - jo" }, { word: "delfín", syl: "del - fí - n" },
+      { word: "águila", syl: "á - gui - la" }, { word: "búfalo", syl: "bú - fa - lo" }, { word: "mamut", syl: "ma - mut" },
+      { word: "fogata", syl: "fo - ga - ta" }, { word: "antorcha", syl: "an - tor - cha" }, { word: "caverna", syl: "ca - ver - na" },
+      { word: "sendero", syl: "sen - de - ro" }, { word: "brújula", syl: "brú - ju - la" }, { word: "linterna", syl: "lin - ter - na" },
+      { word: "sandía", syl: "san - dí - a" }, { word: "melón", syl: "me - lón" }, { word: "ciruela", syl: "ci - rue - la" },
+      { word: "fresa", syl: "fre - sa" }, { word: "durazno", syl: "du - raz - no" }, { word: "pepino", syl: "pe - pi - no" },
+      { word: "lechuga", syl: "le - chu - ga" }, { word: "zanahoria", syl: "za - na - ho" }, { word: "galleta", syl: "ga - lle - ta" },
+      { word: "helado", syl: "he - la - do" }, { word: "flauta", syl: "flau - ta" }, { word: "tambor", syl: "tam - bor" },
+      { word: "trompeta", syl: "trom - pe - ta" }, { word: "violín", syl: "vio - lí - n" }, { word: "campana", syl: "cam - pa - na" }
     ];
 
     /* ==========================================================================
-       2. SONIDOS SINTETIZADOS (WEB AUDIO API) Y VOZ DE UGA (SPEECH SYNTHESIS)
+       MAZO BARAJADO SIN REPETIR SEGUIDAS NI AGOTAR RÁPIDO
        ========================================================================== */
-    const SoundFX = (() => {
-      let ctx = null;
-      let enabled = true;
+    class WordDeck {
+      constructor(items) {
+        this.source = items;
+        this.queue = [];
+        this.lastWord = null;
+        this.refill();
+      }
 
-      function getCtx() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
+      refill() {
+        const copy = [...this.source];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
         }
-        if (ctx && ctx.state === 'suspended') ctx.resume();
+        // Evitar que la primera del nuevo mazo repita la última sacada
+        if (copy.length > 1 && copy[0].word === this.lastWord) {
+          [copy[0], copy[1]] = [copy[1], copy[0]];
+        }
+        this.queue = copy;
+      }
+
+      draw() {
+        if (this.queue.length === 0) {
+          this.refill();
+        }
+        const picked = this.queue.pop();
+        this.lastWord = picked.word;
+        return picked;
+      }
+
+      getDistractors(correctWord, count = 2) {
+        const pool = this.source.filter((item) => item.word !== correctWord);
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, count);
+      }
+    }
+
+    const deck2 = new WordDeck(BANK_2_SYLLABLES);
+    const deck3 = new WordDeck(BANK_3_SYLLABLES);
+
+    /* ==========================================================================
+       AUDIO SINTETIZADO (WEB AUDIO API) Y VOZ DE UGA
+       ========================================================================== */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let sfxOn = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
         return ctx;
       }
 
-      function tone(freq, type, dur, delay = 0, vol = 0.18) {
-        if (!enabled) return;
-        const audio = getCtx();
+      function tone(freq, type, dur, delay = 0, gainVal = 0.16) {
+        if (!sfxOn) return;
+        const audio = ensureCtx();
         if (!audio) return;
         const osc = audio.createOscillator();
         const gain = audio.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audio.currentTime + delay);
-        gain.gain.setValueAtTime(vol, audio.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, audio.currentTime + delay);
         gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + delay + dur);
         osc.connect(gain);
         gain.connect(audio.destination);
@@ -951,477 +1174,565 @@
       }
 
       return {
-        toggle() { enabled = !enabled; return enabled; },
-        click() { tone(540, 'sine', 0.08, 0, 0.14); },
-        correct() {
-          tone(523.25, 'triangle', 0.13, 0, 0.2);
-          tone(659.25, 'triangle', 0.13, 0.08, 0.2);
-          tone(783.99, 'triangle', 0.22, 0.16, 0.22);
+        toggleSfx() { sfxOn = !sfxOn; return sfxOn; },
+        isSfxOn() { return sfxOn; },
+        hit(streak) {
+          const f = Math.min(860, 440 + streak * 25);
+          tone(f, "triangle", 0.12, 0, 0.18);
+          tone(f * 1.35, "sine", 0.16, 0.06, 0.14);
         },
-        wrong() {
-          tone(230, 'sawtooth', 0.16, 0, 0.14);
-          tone(175, 'sawtooth', 0.22, 0.12, 0.14);
+        miss() {
+          tone(210, "sawtooth", 0.18, 0, 0.14);
+          tone(150, "sawtooth", 0.22, 0.11, 0.14);
         },
         levelUp() {
-          tone(523.25, 'triangle', 0.14, 0, 0.2);
-          tone(659.25, 'triangle', 0.14, 0.1, 0.2);
-          tone(783.99, 'triangle', 0.14, 0.2, 0.2);
-          tone(1046.5, 'triangle', 0.32, 0.3, 0.25);
+          tone(523.25, "triangle", 0.14, 0, 0.18);
+          tone(659.25, "triangle", 0.14, 0.09, 0.18);
+          tone(783.99, "triangle", 0.14, 0.18, 0.18);
+          tone(1046.5, "triangle", 0.3, 0.27, 0.22);
         }
       };
     })();
 
     const UgaGuide = (() => {
-      const imgEl = document.getElementById('caveman-img');
-      const svgEl = document.getElementById('caveman-svg');
-      const wrapperEl = document.getElementById('caveman-wrapper');
-      const textEl = document.getElementById('speech-text');
+      const img = document.getElementById("cavemanImg");
+      const svg = document.getElementById("cavemanSvg");
+      const wrapper = document.getElementById("cavemanWrapper");
+      const speechEl = document.getElementById("speechText");
+      let voiceOn = true;
+      let lastMsg = "";
+      let timer = null;
+      let triedRawGitHub = false;
 
-      let voiceEnabled = true;
-      let lastMsg = '';
-      let animTimer = null;
-      let triedFallback = false;
-
-      imgEl.onload = () => {
-        imgEl.style.display = 'block';
-        svgEl.style.display = 'none';
+      img.onload = () => {
+        img.style.display = "block";
+        svg.style.display = "none";
       };
 
-      imgEl.onerror = () => {
-        if (!triedFallback) {
-          triedFallback = true;
-          imgEl.src = 'https://github.com/gaby-mendozae/gme-python/blob/main/primaria_caver.png?raw=true';
+      img.onerror = () => {
+        if (!triedRawGitHub) {
+          triedRawGitHub = true;
+          img.src = "https://github.com/gaby-mendozae/gme-python/blob/main/primaria_caver.png?raw=true";
         } else {
-          imgEl.style.display = 'none';
-          svgEl.style.display = 'block';
+          img.style.display = "none";
+          svg.style.display = "block";
         }
       };
 
-      function resetAnim() {
-        wrapperEl.classList.remove('talking', 'celebrating');
-        clearTimeout(animTimer);
-      }
-
-      function say(msg, celebrate = false) {
+      function speak(msg, celebrate = false) {
         lastMsg = msg;
-        textEl.textContent = msg;
-        resetAnim();
-        wrapperEl.classList.add(celebrate ? 'celebrating' : 'talking');
+        speechEl.textContent = msg;
+        clearTimeout(timer);
+        wrapper.classList.remove("talking", "celebrating");
+        wrapper.classList.add(celebrate ? "celebrating" : "talking");
 
-        if (voiceEnabled && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(msg);
-          utter.lang = 'es-MX';
-          utter.rate = 1.04;
-          utter.pitch = 1.12;
-          const voices = window.speechSynthesis.getVoices();
-          const esVoice = voices.find(v => v.lang.startsWith('es'));
-          if (esVoice) utter.voice = esVoice;
-          utter.onend = () => {
-            if (!celebrate) wrapperEl.classList.remove('talking');
-          };
-          window.speechSynthesis.speak(utter);
+        if (voiceOn && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(msg);
+            utter.lang = "es-MX";
+            utter.rate = 1.05;
+            utter.pitch = 1.1;
+            const voices = window.speechSynthesis.getVoices();
+            const es = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("es"));
+            if (es) utter.voice = es;
+            utter.onend = () => {
+              if (!celebrate) wrapper.classList.remove("talking");
+            };
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            // Ignorar si el navegador restringe speechSynthesis
+          }
         }
 
-        animTimer = setTimeout(() => {
-          wrapperEl.classList.remove('talking');
+        timer = setTimeout(() => {
+          wrapper.classList.remove("talking");
         }, Math.max(2000, msg.length * 60));
       }
 
       return {
-        say,
-        repeat() { if (lastMsg) say(lastMsg); },
+        speak,
+        repeat() { if (lastMsg) speak(lastMsg); },
         toggleVoice() {
-          voiceEnabled = !voiceEnabled;
-          if (!voiceEnabled && 'speechSynthesis' in window) {
+          voiceOn = !voiceOn;
+          if (!voiceOn && "speechSynthesis" in window) {
             window.speechSynthesis.cancel();
-            resetAnim();
+            wrapper.classList.remove("talking");
           }
-          return voiceEnabled;
+          return voiceOn;
         }
       };
     })();
 
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    }
-
     /* ==========================================================================
-       3. CONFETI EN CANVAS
+       CONFETI EN CANVAS
        ========================================================================== */
-    const Confetti = (() => {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      let list = [];
+    const ConfettiFX = (() => {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let items = [];
       let running = false;
 
-      function resize() {
+      function fit() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
       }
-      window.addEventListener('resize', resize);
-      resize();
+      window.addEventListener("resize", fit);
+      fit();
 
-      function burst(count = 65) {
-        const colors = ['#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
-        for (let i = 0; i < count; i++) {
-          list.push({
+      function burst(n = 65) {
+        const palette = ["#f97316", "#facc15", "#22c55e", "#38bdf8", "#a855f7", "#ec4899"];
+        for (let i = 0; i < n; i++) {
+          items.push({
             x: canvas.width * (0.25 + Math.random() * 0.5),
-            y: canvas.height * 0.42,
+            y: canvas.height * 0.45,
             vx: (Math.random() - 0.5) * 13,
             vy: -Math.random() * 13 - 4,
-            size: Math.random() * 9 + 5,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            rot: Math.random() * 360,
-            vRot: (Math.random() - 0.5) * 11,
-            life: 1
+            w: Math.random() * 9 + 5,
+            h: Math.random() * 6 + 4,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            angle: Math.random() * 360,
+            vAngle: (Math.random() - 0.5) * 12,
+            alpha: 1
           });
         }
-        if (!running) loop();
+        if (!running) step();
       }
 
-      function loop() {
+      function step() {
         running = true;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        list.forEach(p => {
+        for (const p of items) {
           p.x += p.vx;
           p.y += p.vy;
           p.vy += 0.42;
-          p.rot += p.vRot;
-          p.life -= 0.015;
+          p.angle += p.vAngle;
+          p.alpha -= 0.013;
+
           ctx.save();
           ctx.translate(p.x, p.y);
-          ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.globalAlpha = Math.max(0, p.alpha);
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
-        });
-        list = list.filter(p => p.life > 0);
-        if (list.length > 0) requestAnimationFrame(loop);
-        else running = false;
+        }
+        items = items.filter((p) => p.alpha > 0);
+        if (items.length > 0) {
+          requestAnimationFrame(step);
+        } else {
+          running = false;
+        }
       }
 
       return { burst };
     })();
 
     /* ==========================================================================
-       4. ESTADO Y MECÁNICA PRINCIPAL DE LECTURA RÁPIDA CON CAÍDA DE FICHA
+       ESTADO Y LÓGICA DEL JUEGO DE LECTURA RÁPIDA
        ========================================================================== */
     const Game = {
-      started: false,
-      paused: false,
+      active: false,
       locked: false,
-      mode: 'progressive', // 'two' | 'three' | 'progressive'
-      currentSyllableCount: 2,
-      progressiveGoal: 10,
-      speedMultiplier: 1.0,
+      mode: "progressive", // "progressive" | "two" | "three"
+      currentSyllables: 2,
+      totalWords: 15,
+      wordIndex: 0, // 0 .. totalWords - 1 para la palabra en curso (se muestra wordIndex + 1 / totalWords)
+      advanceAtWords: 8,
+      speedMult: 1.0,
       hits: 0,
       streak: 0,
       stars: 0,
-      fallY: -140,
+      sessionStars: 0,
+      fallY: 0,
+      basePxPerSec: 68,
       lastTime: 0,
-      rafId: null,
-      currentItem: null,
-      currentOptions: [],
-      recentWords: []
+      currentTarget: null,
+      optionWords: []
     };
 
-    const arenaEl = document.getElementById('fall-arena');
-    const cardEl = document.getElementById('falling-card');
-    const stoneTagEl = document.getElementById('stone-tag');
-    const stoneCueEl = document.getElementById('stone-cue');
-    const stoneSubEl = document.getElementById('stone-sub');
-    const stageBannerEl = document.getElementById('stage-banner');
-    const stageToastEl = document.getElementById('stage-toast');
-    const optionButtons = Array.from(document.querySelectorAll('.option-choice-btn'));
+    const setupOverlay = document.getElementById("setupOverlay");
+    const victoryOverlay = document.getElementById("victoryOverlay");
+    const fallingTrack = document.getElementById("fallingTrack");
+    const fallingCard = document.getElementById("fallingCard");
+    const syllableTargetEl = document.getElementById("syllableTarget");
+    const cardSubEl = document.getElementById("cardSub");
+    const progressHintEl = document.getElementById("progressHint");
+    const optionButtons = Array.from(document.querySelectorAll(".word-choice-btn"));
+    const optionWordEls = [
+      document.getElementById("optWord0"),
+      document.getElementById("optWord1"),
+      document.getElementById("optWord2")
+    ];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function syncSpeedControls(val) {
+      const v = Math.max(0.4, Math.min(2.6, Number(val) || 1.0));
+      Game.speedMult = v;
+
+      document.getElementById("setupSpeedSlider").value = v.toFixed(2);
+      document.getElementById("setupSpeedValue").textContent = `${v.toFixed(1)}x`;
+      document.getElementById("hudSpeedSlider").value = v.toFixed(2);
+      document.getElementById("hudSpeedText").textContent = `${v.toFixed(1)}x`;
+
+      document.querySelectorAll("#setupSpeedRow .pick-btn").forEach((b) => {
+        b.classList.toggle("selected", Math.abs(parseFloat(b.dataset.speed) - v) < 0.06);
+      });
+      document.querySelectorAll(".hud-speed-btn").forEach((b) => {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.speed) - v) < 0.06);
+      });
+    }
+
+    function syncModeControls(mode) {
+      Game.mode = mode;
+      document.querySelectorAll("#setupModeRow .pick-btn").forEach((b) => {
+        b.classList.toggle("selected", b.dataset.mode === mode);
+      });
+    }
+
+    function syncWordCountControls(count) {
+      const c = Math.max(5, Math.min(40, Math.round(Number(count) || 15)));
+      Game.totalWords = c;
+      document.getElementById("setupCountSlider").value = String(c);
+      document.getElementById("setupCountValue").textContent = String(c);
+      document.querySelectorAll("#setupCountRow .pick-btn").forEach((b) => {
+        b.classList.toggle("selected", parseInt(b.dataset.count, 10) === c);
+      });
+      if (!Game.active) {
+        progressHintEl.textContent = `Palabra 1 / ${Game.totalWords}`;
+      }
+    }
 
     function updateHUD() {
-      document.getElementById('hits-count').textContent = Game.hits;
-      document.getElementById('streak-count').textContent = Game.streak;
-      document.getElementById('stars-count').textContent = Game.stars;
-      document.getElementById('speed-val').textContent = `${Game.speedMultiplier.toFixed(1)}x`;
-      document.getElementById('speed-slider').value = Game.speedMultiplier.toFixed(2);
+      document.getElementById("hitsDisplay").textContent = Game.hits;
+      document.getElementById("streakDisplay").textContent = Game.streak;
+      document.getElementById("starsDisplay").textContent = Game.stars;
 
-      document.querySelectorAll('.speed-btn').forEach(btn => {
-        const val = parseFloat(btn.dataset.speed);
-        btn.classList.toggle('active', Math.abs(val - Game.speedMultiplier) < 0.08);
-      });
-
-      if (Game.mode === 'progressive') {
-        if (Game.currentSyllableCount === 2) {
-          const prog = Math.min(Game.hits, Game.progressiveGoal);
-          stageBannerEl.textContent = `Etapa: 2 Sílabas (${prog}/${Game.progressiveGoal} para 3 sílabas)`;
+      const chip = document.getElementById("stageChip");
+      if (Game.mode === "progressive") {
+        if (Game.currentSyllables === 2) {
+          const left = Math.max(0, Game.advanceAtWords - Game.wordIndex);
+          chip.textContent = `2 Sílabas (${left} → 3)`;
         } else {
-          stageBannerEl.textContent = `Etapa: 3 Sílabas 🔥 (${Game.hits} aciertos)`;
+          chip.textContent = "3 Sílabas";
         }
-      } else if (Game.mode === 'two') {
-        stageBannerEl.textContent = 'Modo: Solo 2 Sílabas';
       } else {
-        stageBannerEl.textContent = 'Modo: Solo 3 Sílabas';
+        chip.textContent = Game.currentSyllables === 2 ? "2 Sílabas" : "3 Sílabas";
       }
     }
 
-    function setSpeed(val) {
-      Game.speedMultiplier = Math.max(0.4, Math.min(2.4, parseFloat(val)));
+    function showBanner(text) {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = text;
+      banner.classList.add("show");
+      setTimeout(() => banner.classList.remove("show"), 2000);
+    }
+
+    function finishSession() {
+      Game.active = false;
+      Game.locked = true;
+
+      const bonusStars = Game.hits >= Math.ceil(Game.totalWords * 0.7) ? 3 : 2;
+      Game.stars += bonusStars;
+      Game.sessionStars += bonusStars;
       updateHUD();
+
+      const pct = Math.round((Game.hits / Math.max(1, Game.totalWords)) * 100);
+      let medal = "🌟🦴👏";
+      let title = "¡Gran trabajo leyendo!";
+      let ugaMsg = `¡Uga-uga! Terminaste las ${Game.totalWords} palabras con ${Game.hits} aciertos. ¡Muy bien hecho!`;
+
+      if (pct >= 90) {
+        medal = "🏆🦖🎉";
+        title = "¡Súper lector prehistórico!";
+        ugaMsg = `¡Espectacular! Acertaste ${Game.hits} de ${Game.totalWords} (${pct}%). ¡Eres un campeón de la lectura!`;
+      } else if (pct >= 65) {
+        medal = "🥇🔥😄";
+        title = "¡Lo hiciste genial!";
+        ugaMsg = `¡Qué bien leíste! Lograste ${Game.hits} de ${Game.totalWords} palabras. ¡Sigue así!`;
+      }
+
+      document.getElementById("victoryMedal").textContent = medal;
+      document.getElementById("victoryTitle").textContent = title;
+      document.getElementById("victorySubtitle").textContent =
+        `Completaste la partida de ${Game.totalWords} palabras.`;
+      document.getElementById("statAccuracy").textContent = `${Game.hits} / ${Game.totalWords}`;
+      document.getElementById("statPercent").textContent = `${pct}%`;
+      document.getElementById("statStars").textContent = `⭐ +${Game.sessionStars}`;
+
+      victoryOverlay.classList.remove("hidden");
+      AudioEngine.levelUp();
+      ConfettiFX.burst(110);
+      UgaGuide.speak(ugaMsg, true);
     }
 
-    function showToast(msg) {
-      stageToastEl.textContent = msg;
-      stageToastEl.classList.add('show');
-      setTimeout(() => stageToastEl.classList.remove('show'), 2200);
+    function advanceOrFinishRound() {
+      if (!Game.active) return;
+      Game.wordIndex += 1;
+      if (Game.wordIndex >= Game.totalWords) {
+        finishSession();
+        return;
+      }
+      spawnRound();
     }
 
-    function pickItem() {
-      const sylCount = Game.mode === 'three'
-        ? 3
-        : (Game.mode === 'progressive' ? Game.currentSyllableCount : 2);
-
-      Game.currentSyllableCount = sylCount;
-      const pool = sylCount === 3 ? BANK_3_SYLLABLES : BANK_2_SYLLABLES;
-      const unused = pool.filter(it => !Game.recentWords.includes(it.word));
-      const source = unused.length > 0 ? unused : pool;
-      const chosen = source[Math.floor(Math.random() * source.length)];
-
-      Game.recentWords.push(chosen.word);
-      if (Game.recentWords.length > 8) Game.recentWords.shift();
-      return chosen;
-    }
-
-    function setupNextRound() {
+    function spawnRound() {
       Game.locked = false;
-      Game.fallY = -cardEl.offsetHeight - 20;
-      cardEl.classList.remove('urgent', 'hit-correct', 'hit-wrong');
-      cardEl.style.transform = `translate3d(-50%, ${Game.fallY}px, 0)`;
+      Game.fallY = 6;
 
-      const item = pickItem();
-      Game.currentItem = item;
+      if (Game.mode === "progressive") {
+        Game.currentSyllables = Game.wordIndex >= Game.advanceAtWords ? 3 : 2;
+        if (Game.wordIndex === Game.advanceAtWords && Game.totalWords > Game.advanceAtWords) {
+          AudioEngine.levelUp();
+          ConfettiFX.burst(65);
+          showBanner("🎉 ¡Ahora palabras de 3 sílabas!");
+          UgaGuide.speak("¡Pasamos a palabras de 3 sílabas! ¡Tú puedes!", true);
+        }
+      } else if (Game.mode === "two") {
+        Game.currentSyllables = 2;
+      } else if (Game.mode === "three") {
+        Game.currentSyllables = 3;
+      }
 
-      // Mostrar las sílabas como pista de lectura rápida en la ficha que cae
-      stoneTagEl.textContent = `FICHA DE LECTURA · ${Game.currentSyllableCount} SÍLABAS`;
-      stoneCueEl.textContent = item.syllables;
-      stoneSubEl.textContent = 'Une las sílabas y elige rápido';
+      const activeDeck = Game.currentSyllables === 2 ? deck2 : deck3;
+      const target = activeDeck.draw();
+      const distractors = activeDeck.getDistractors(target.word, 2);
+      // Baraja al azar las 3 opciones en cada ronda para que la posición correcta cambie siempre
+      const choices = shuffleArray([target.word, ...distractors.map((d) => d.word)]);
 
-      // Construir 3 opciones mezcladas (1 correcta + 2 distractores)
-      const choices = [item.word, ...item.distractors.slice(0, 2)].sort(() => Math.random() - 0.5);
-      Game.currentOptions = choices;
+      Game.currentTarget = target;
+      Game.optionWords = choices;
+      Game.basePxPerSec = Game.currentSyllables === 2 ? 66 : 58;
 
-      optionButtons.forEach((btn, idx) => {
+      syllableTargetEl.textContent = target.syl;
+      cardSubEl.textContent = `${Game.currentSyllables} sílabas`;
+      progressHintEl.textContent = `Palabra ${Game.wordIndex + 1} / ${Game.totalWords}`;
+
+      fallingCard.classList.remove("danger");
+      fallingCard.style.transform = `translate3d(-50%, ${Game.fallY}px, 0)`;
+
+      optionButtons.forEach((btn, i) => {
         btn.disabled = false;
-        btn.classList.remove('state-correct', 'state-wrong');
-        btn.querySelector('.option-word-text').textContent = choices[idx];
+        btn.classList.remove("correct", "wrong");
+        optionWordEls[i].textContent = choices[i];
       });
 
       updateHUD();
     }
 
-    function resolveChoice(chosenWord, clickedBtn = null) {
-      if (!Game.started || Game.paused || Game.locked || !Game.currentItem) return;
-      Game.locked = true;
-      optionButtons.forEach(b => (b.disabled = true));
+    function chooseOption(idx) {
+      if (!Game.active || Game.locked || !Game.currentTarget) return;
+      const pickedWord = Game.optionWords[idx];
+      const btn = optionButtons[idx];
 
-      const isCorrect = chosenWord === Game.currentItem.word;
-
-      if (isCorrect) {
-        if (clickedBtn) clickedBtn.classList.add('state-correct');
-        cardEl.classList.add('hit-correct');
-        stoneCueEl.textContent = `¡${Game.currentItem.word}!`;
-        stoneSubEl.textContent = '¡Lectura rápida acertada!';
-
+      if (pickedWord === Game.currentTarget.word) {
+        Game.locked = true;
+        btn.classList.add("correct");
         Game.hits += 1;
         Game.streak += 1;
-        if (Game.streak % 3 === 0) Game.stars += 1;
-
-        SoundFX.correct();
-        Confetti.burst(35);
-
-        // Progresión automática de 2 sílabas a 3 sílabas en modo progresivo
-        if (
-          Game.mode === 'progressive' &&
-          Game.currentSyllableCount === 2 &&
-          Game.hits >= Game.progressiveGoal
-        ) {
-          Game.currentSyllableCount = 3;
-          SoundFX.levelUp();
-          Confetti.burst(80);
-          showToast('🎉 ¡Ahora caen fichas de 3 sílabas!');
-          UgaGuide.say('¡Uga-uga! ¡Pasaste a palabras de 3 sílabas! ¡Lee muy rápido!', true);
-        } else {
-          UgaGuide.say(`¡Eso es! ${Game.currentItem.word}. ¡Racha de ${Game.streak}!`, Game.streak >= 3);
+        if (Game.streak % 5 === 0) {
+          Game.stars += 1;
+          Game.sessionStars += 1;
+          ConfettiFX.burst(40);
         }
-
+        AudioEngine.hit(Game.streak);
         updateHUD();
-        setTimeout(setupNextRound, 750);
+
+        setTimeout(() => {
+          advanceOrFinishRound();
+        }, 340);
       } else {
-        if (clickedBtn) clickedBtn.classList.add('state-wrong');
-        optionButtons.forEach(b => {
-          if (b.querySelector('.option-word-text').textContent === Game.currentItem.word) {
-            b.classList.add('state-correct');
-          }
-        });
-        cardEl.classList.add('hit-wrong');
-        stoneCueEl.textContent = Game.currentItem.word;
-        stoneSubEl.textContent = `Era "${Game.currentItem.word}" (${Game.currentItem.syllables})`;
-
+        btn.classList.add("wrong");
+        btn.disabled = true;
         Game.streak = 0;
-        SoundFX.wrong();
-        UgaGuide.say(`¡Casi! La palabra correcta era ${Game.currentItem.word}. ¡Vamos con la siguiente!`);
-
+        AudioEngine.miss();
         updateHUD();
-        setTimeout(setupNextRound, 1050);
+        UgaGuide.speak(`¡Casi! Busca la palabra que suena como ${Game.currentTarget.syl}.`);
       }
     }
 
-    function handleMissedStone() {
-      if (Game.locked || !Game.currentItem) return;
+    function handleMissGround() {
+      if (!Game.active || Game.locked) return;
       Game.locked = true;
-      optionButtons.forEach(b => (b.disabled = true));
-
-      cardEl.classList.add('hit-wrong');
-      stoneCueEl.textContent = Game.currentItem.word;
-      stoneSubEl.textContent = '¡Tocó el suelo! Era: ' + Game.currentItem.word;
-
       Game.streak = 0;
-      SoundFX.wrong();
-      UgaGuide.say(`¡La ficha tocó el suelo! Decía ${Game.currentItem.word}. ¡Más rápido!`);
+      AudioEngine.miss();
       updateHUD();
-      setTimeout(setupNextRound, 1050);
+      UgaGuide.speak(`¡Se escapó ${Game.currentTarget.word}! Vamos con la siguiente.`);
+
+      optionButtons.forEach((btn) => {
+        if (btn.querySelector(".option-word").textContent === Game.currentTarget.word) {
+          btn.classList.add("correct");
+        }
+      });
+
+      setTimeout(() => {
+        advanceOrFinishRound();
+      }, 650);
     }
 
-    function stepLoop(timestamp) {
-      if (!Game.started) return;
+    function loop(timestamp) {
+      if (!Game.active) return;
       if (!Game.lastTime) Game.lastTime = timestamp;
       const dt = Math.min(0.05, (timestamp - Game.lastTime) / 1000);
       Game.lastTime = timestamp;
 
-      if (!Game.paused && !Game.locked) {
-        const arenaHeight = arenaEl.clientHeight;
-        const cardHeight = cardEl.offsetHeight || 110;
-        const maxBottom = arenaHeight - 14;
+      if (!Game.locked) {
+        Game.fallY += Game.basePxPerSec * Game.speedMult * dt;
+        fallingCard.style.transform = `translate3d(-50%, ${Game.fallY}px, 0)`;
 
-        // Velocidad base en px/seg escalada por el control de velocidad en vivo
-        const basePxPerSec = Game.currentSyllableCount === 3 ? 64 : 58;
-        Game.fallY += basePxPerSec * Game.speedMultiplier * dt;
-        cardEl.style.transform = `translate3d(-50%, ${Game.fallY}px, 0)`;
+        const trackH = fallingTrack.clientHeight || 260;
+        const cardH = fallingCard.offsetHeight || 95;
+        const maxBottom = trackH - 10;
 
-        const currentBottom = Game.fallY + cardHeight;
-        cardEl.classList.toggle('urgent', currentBottom > arenaHeight * 0.72);
+        fallingCard.classList.toggle("danger", Game.fallY + cardH > trackH * 0.75);
 
-        if (currentBottom >= maxBottom) {
-          handleMissedStone();
+        if (Game.fallY + cardH >= maxBottom) {
+          handleMissGround();
         }
       }
 
-      Game.rafId = requestAnimationFrame(stepLoop);
+      requestAnimationFrame(loop);
     }
 
-    function startGame() {
-      Game.started = true;
-      Game.paused = false;
+    function launchGame() {
+      Game.currentSyllables = Game.mode === "three" ? 3 : 2;
+      Game.advanceAtWords = Math.max(1, Math.floor(Game.totalWords / 2));
+      Game.wordIndex = 0;
       Game.hits = 0;
       Game.streak = 0;
-      Game.stars = 0;
-      Game.recentWords = [];
-      document.getElementById('start-modal').classList.add('hidden');
-      document.getElementById('pause-modal').classList.add('hidden');
-      UgaGuide.say('¡Listo! Lee la ficha que cae y toca una de las 3 opciones.');
-      setupNextRound();
+      Game.sessionStars = 0;
+      Game.active = true;
       Game.lastTime = 0;
-      cancelAnimationFrame(Game.rafId);
-      Game.rafId = requestAnimationFrame(stepLoop);
+
+      victoryOverlay.classList.add("hidden");
+      setupOverlay.classList.add("hidden");
+      spawnRound();
+      UgaGuide.speak(`¡A leer ${Game.totalWords} palabras rápido! Elige la correcta antes de que caiga.`, true);
+      requestAnimationFrame(loop);
     }
 
-    function togglePause() {
-      if (!Game.started) return;
-      Game.paused = !Game.paused;
-      document.getElementById('pause-modal').classList.toggle('hidden', !Game.paused);
-      document.getElementById('pause-btn').textContent = Game.paused ? '▶️' : '⏸️';
-      if (!Game.paused) {
-        Game.lastTime = 0;
-      }
+    function openSetup() {
+      Game.active = false;
+      victoryOverlay.classList.add("hidden");
+      setupOverlay.classList.remove("hidden");
     }
 
     /* ==========================================================================
-       5. EVENTOS DE CONTROLES, TECLADO (1, 2, 3) Y VOZ
+       PANTALLA COMPLETA SEGURA Y CONTROLES DE USUARIO
        ========================================================================== */
-    document.querySelectorAll('.mode-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        SoundFX.click();
-        document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-        Game.mode = pill.dataset.mode;
-        Game.currentSyllableCount = Game.mode === 'three' ? 3 : 2;
-        updateHUD();
-        if (Game.started && !Game.paused) {
-          setupNextRound();
+    function updateFullscreenLabels() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const fsBtn = document.getElementById("fullscreenBtn");
+      fsBtn.classList.toggle("active", isFs);
+      document.getElementById("fsIcon").textContent = isFs ? "✕" : "⛶";
+      document.getElementById("fsLabel").textContent = isFs ? "Salir" : "Pantalla completa";
+      document.getElementById("modalFsIcon").textContent = isFs ? "✕" : "⛶";
+      document.getElementById("modalFsLabel").textContent = isFs ? "Salir" : "Pantalla completa";
+    }
+
+    async function toggleFullscreen() {
+      try {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
         }
+      } catch (_) {
+        UgaGuide.speak("Este visor no permite pantalla completa aquí, ¡pero puedes jugar con normalidad!");
+      }
+    }
+
+    document.addEventListener("fullscreenchange", updateFullscreenLabels);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenLabels);
+
+    document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
+    document.getElementById("modalFullscreenBtn").addEventListener("click", toggleFullscreen);
+    document.getElementById("openSettingsBtn").addEventListener("click", openSetup);
+    document.getElementById("startPlayBtn").addEventListener("click", launchGame);
+    document.getElementById("playAgainBtn").addEventListener("click", launchGame);
+    document.getElementById("changeConfigBtn").addEventListener("click", openSetup);
+
+    document.querySelectorAll("#setupSpeedRow .pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => syncSpeedControls(btn.dataset.speed));
+    });
+
+    document.getElementById("setupSpeedSlider").addEventListener("input", (e) => {
+      syncSpeedControls(e.target.value);
+    });
+
+    document.querySelectorAll(".hud-speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => syncSpeedControls(btn.dataset.speed));
+    });
+
+    document.getElementById("hudSpeedSlider").addEventListener("input", (e) => {
+      syncSpeedControls(e.target.value);
+    });
+
+    document.querySelectorAll("#setupModeRow .pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => syncModeControls(btn.dataset.mode));
+    });
+
+    document.querySelectorAll("#setupCountRow .pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => syncWordCountControls(btn.dataset.count));
+    });
+
+    document.getElementById("setupCountSlider").addEventListener("input", (e) => {
+      syncWordCountControls(e.target.value);
+    });
+
+    optionButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        chooseOption(Number(btn.dataset.index));
       });
     });
 
-    document.querySelectorAll('.speed-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        SoundFX.click();
-        setSpeed(btn.dataset.speed);
-      });
+    window.addEventListener("keydown", (e) => {
+      if (!Game.active) return;
+      if (e.key === "1") chooseOption(0);
+      else if (e.key === "2") chooseOption(1);
+      else if (e.key === "3") chooseOption(2);
     });
 
-    document.getElementById('speed-slider').addEventListener('input', (e) => {
-      setSpeed(e.target.value);
-    });
-
-    optionButtons.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        resolveChoice(Game.currentOptions[idx], btn);
-      });
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (!Game.started || Game.paused) return;
-      if (e.key === '1') resolveChoice(Game.currentOptions[0], optionButtons[0]);
-      else if (e.key === '2') resolveChoice(Game.currentOptions[1], optionButtons[1]);
-      else if (e.key === '3') resolveChoice(Game.currentOptions[2], optionButtons[2]);
-      else if (e.key === 'Escape') togglePause();
-    });
-
-    document.getElementById('start-btn').addEventListener('click', () => {
-      SoundFX.click();
-      startGame();
-    });
-
-    document.getElementById('pause-btn').addEventListener('click', () => {
-      SoundFX.click();
-      togglePause();
-    });
-
-    document.getElementById('resume-btn').addEventListener('click', () => {
-      SoundFX.click();
-      togglePause();
-    });
-
-    document.getElementById('toggle-voice-btn').addEventListener('click', function() {
+    document.getElementById("voiceBtn").addEventListener("click", function () {
       const on = UgaGuide.toggleVoice();
-      this.classList.toggle('muted', !on);
-      this.textContent = on ? '🗣️' : '🔇';
+      this.classList.toggle("muted", !on);
+      this.textContent = on ? "🗣️" : "🔇";
     });
 
-    document.getElementById('toggle-sfx-btn').addEventListener('click', function() {
-      const on = SoundFX.toggle();
-      this.classList.toggle('muted', !on);
-      this.textContent = on ? '🔊' : '🔕';
+    document.getElementById("sfxBtn").addEventListener("click", function () {
+      const on = AudioEngine.toggleSfx();
+      this.classList.toggle("muted", !on);
+      this.textContent = on ? "🔊" : "🔕";
     });
 
-    document.getElementById('repeat-speech-btn').addEventListener('click', () => {
-      SoundFX.click();
-      UgaGuide.repeat();
-    });
+    document.getElementById("repeatVoiceBtn").addEventListener("click", () => UgaGuide.repeat());
+    document.getElementById("cavemanWrapper").addEventListener("click", () => UgaGuide.repeat());
 
-    document.getElementById('caveman-wrapper').addEventListener('click', () => {
-      SoundFX.click();
-      UgaGuide.repeat();
-    });
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
 
-    // Preparar vista inicial
+    syncSpeedControls(1.0);
+    syncModeControls("progressive");
+    syncWordCountControls(15);
     updateHUD();
   </script>
 </body>
