@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MS-DOS · Comandos y Qué Hacer</title>
+<style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    margin: 0;
+    padding: 16px;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 620px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 20px;
+    color: #38bdf8;
+    margin: 0 0 12px 0;
+  }
+  h2 {
+    font-size: 16px;
+    color: #fbbf24;
+    margin: 20px 0 10px 0;
+  }
+  .item {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  code {
+    font-family: Consolas, Monaco, monospace;
+    color: #4ade80;
+    font-weight: bold;
+    font-size: 14px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .desc {
+    font-size: 14px;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Comandos MS-DOS</h1>
+
+  <div class="item">
+    <code>DIR</code>
+    <div class="desc">Muestra las carpetas y archivos que hay en la ubicación actual. Las carpetas aparecen marcadas como &lt;DIR&gt;.</div>
+  </div>
+
+  <div class="item">
+    <code>MD NOTAS</code>
+    <div class="desc">Crea una carpeta nueva llamada NOTAS.</div>
+  </div>
+
+  <div class="item">
+    <code>CD NOTAS</code>
+    <div class="desc">Entra o abre la carpeta NOTAS para trabajar dentro de ella.</div>
+  </div>
+
+  <div class="item">
+    <code>COPY CON NOTAS.TXT</code>
+    <div class="desc">Crea un archivo de texto (como un bloc de notas). Escribes tu texto, presionas Enter en cada línea y guardas con Ctrl + Z y luego Enter.</div>
+  </div>
+
+  <div class="item">
+    <code>TYPE NOTAS.TXT</code>
+    <div class="desc">Muestra en pantalla el contenido que tiene guardado el archivo NOTAS.TXT.</div>
+  </div>
+
+  <h2>Salir de la carpeta y otras cosas para hacer</h2>
+
+  <div class="item">
+    <code>CD ..</code>
+    <div class="desc">Sale de la carpeta en la que estás y regresa a la carpeta anterior.</div>
+  </div>
+
+  <div class="item">
+    <code>CD \</code>
+    <div class="desc">Regresa directo a la raíz del disco (C:\) sin importar qué tan adentro estés.</div>
+  </div>
+
+  <div class="item">
+    <code>REN NOTA.TXT TAREA.TXT</code>
+    <div class="desc">Cambia el nombre del archivo NOTA.TXT a TAREA.TXT.</div>
+  </div>
+
+  <div class="item">
+    <code>DEL TAREA.TXT</code>
+    <div class="desc">Elimina el archivo TAREA.TXT.</div>
+  </div>
+
+  <div class="item">
+    <code>CLS</code>
+    <div class="desc">Limpia todo el texto de la pantalla para empezar limpio.</div>
+  </div>
+</div>
+</body>
+</html>

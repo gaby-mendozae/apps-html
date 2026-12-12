@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Taller Exprés · Hardware vs Software</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #162033;
+    --surface-hover: #1e2d47;
+    --hw: #38bdf8;
+    --sw: #c084fc;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #172554, var(--bg) 65%);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+  }
+  .app {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+  .pills { display: flex; gap: 8px; font-weight: 800; font-size: 0.85rem; }
+  .pill {
+    background: var(--bg);
+    padding: 5px 11px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .hud-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .hud-box {
+    background: var(--surface);
+    padding: 8px;
+    border-radius: 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .hud-box b { color: var(--text); font-size: 0.95rem; }
+
+  .client-card {
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 18px;
+    border: 2px solid rgba(255,255,255,0.08);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    transition: border-color 0.2s;
+  }
+  .patience-track {
+    height: 10px;
+    background: var(--bg);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .patience-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--ok);
+    transition: width 0.12s linear, background 0.25s;
+  }
+  .order-flex {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.8rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .speech {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 18px;
+    padding: 12px 14px;
+    flex: 1;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+  }
+  .speech .problem { font-weight: 900; font-size: 1rem; line-height: 1.2; }
+  .speech .clue { font-size: 0.78rem; font-weight: 700; color: #475569; margin-top: 4px; }
+
+  .feedback {
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    min-height: 24px;
+    color: var(--warn);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .opt-btn {
+    background: var(--surface);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 13px 12px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.88rem;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    text-align: left;
+  }
+  .opt-btn:hover { background: var(--surface-hover); }
+  .opt-btn:active { transform: scale(0.95); }
+  .opt-btn.hw { border-color: rgba(56,189,248,0.4); }
+  .opt-btn.sw { border-color: rgba(192,132,252,0.4); }
+  .opt-btn.correct {
+    border-color: var(--ok) !important;
+    background: rgba(34,197,94,0.22) !important;
+  }
+  .opt-btn.wrong {
+    border-color: var(--bad) !important;
+    background: rgba(239,68,68,0.22) !important;
+  }
+  .opt-icon { font-size: 1.45rem; flex-shrink: 0; }
+  .tag {
+    font-size: 0.65rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-left: auto;
+  }
+  .tag-hw { background: rgba(56,189,248,0.18); color: var(--hw); }
+  .tag-sw { background: rgba(192,132,252,0.18); color: var(--sw); }
+
+  .start-box {
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 26px 18px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-play {
+    margin-top: 16px;
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 14px;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(21,128,61,0.35);
+  }
+  .btn-play:active { transform: scale(0.98); }
+
+  .shake { animation: shake 0.28s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">🔧 Taller Exprés</div>
+    <div class="pills">
+      <div class="pill">⭐ <span id="score">0</span></div>
+      <div class="pill">🔥 <span id="combo">x1</span></div>
+    </div>
+  </header>
+
+  <div class="hud-strip">
+    <div class="hud-box">⏱️ <b id="timeLeft">60</b>s</div>
+    <div class="hud-box">✅ <b id="solved">0</b></div>
+    <div class="hud-box">🏆 Récord <b id="best">0</b></div>
+  </div>
+
+  <div id="startScreen" class="start-box">
+    <div style="font-size:3.2rem; margin-bottom:8px;">👨‍🔧⚡</div>
+    <h2 style="font-size:1.25rem; margin-bottom:6px;">¡Elige la opción correcta!</h2>
+    <p style="font-size:0.86rem; color:var(--muted);">Atiende a cada cliente y toca la pieza de <b>Hardware</b> o el programa de <b>Software</b> antes que se acabe su paciencia.</p>
+    <button class="btn-play" onclick="startGame()">▶️ Empezar Turno (60s)</button>
+  </div>
+
+  <div id="gameScreen" style="display:none; flex-direction:column; gap:12px;">
+    <div class="client-card" id="clientCard">
+      <div class="patience-track"><div class="patience-fill" id="patienceFill"></div></div>
+      <div class="order-flex">
+        <div class="avatar" id="avatar">👩‍💻</div>
+        <div class="speech">
+          <div class="problem" id="problemText">¡No abre mis hojas de cálculo!</div>
+          <div class="clue" id="clueText">Falta programa de oficina</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback">Elige rápido la solución 👇</div>
+    <div class="options-grid" id="optionsGrid"></div>
+  </div>
+</div>
+
+<script>
+  const catalog = [
+    { id: 'excel', label: 'App Excel', type: 'SW', icon: '📊', problem: '¡No abre mis hojas de cálculo!', clue: 'Falta programa de oficina', avatar: '👩‍💼' },
+    { id: 'bocina', label: 'Bocinas', type: 'HW', icon: '🔊', problem: '¡No escucho mi música!', clue: 'Falta dispositivo físico de salida', avatar: '🧑‍🎤' },
+    { id: 'antivirus', label: 'Antivirus', type: 'SW', icon: '🛡️', problem: '¡Me entró un virus raro!', clue: 'Amenaza lógica en el sistema', avatar: '😱' },
+    { id: 'teclado', label: 'Teclado', type: 'HW', icon: '⌨️', problem: '¡No puedo escribir mi tarea!', clue: 'Falta periférico de entrada', avatar: '👨‍🎓' },
+    { id: 'ram', label: 'Memoria RAM', type: 'HW', icon: '⚡', problem: '¡Se traba al abrir 10 pestañas!', clue: 'Falta memoria física rápida', avatar: '🐢' },
+    { id: 'so', label: 'Windows / SO', type: 'SW', icon: '🪟', problem: '¡La PC no arranca nada!', clue: 'Falta el programa principal', avatar: '💻' },
+    { id: 'impresora', label: 'Impresora', type: 'HW', icon: '🖨️', problem: '¡Quiero mi boleto en papel!', clue: 'Falta equipo físico de impresión', avatar: '🎟️' },
+    { id: 'navegador', label: 'Navegador Web', type: 'SW', icon: '🌍', problem: '¡Quiero entrar a páginas web!', clue: 'Falta aplicación de internet', avatar: '🕵️' },
+    { id: 'mouse', label: 'Mouse', type: 'HW', icon: '🖱️', problem: '¡No puedo mover el puntero!', clue: 'Falta control físico de entrada', avatar: '🎯' },
+    { id: 'editor', label: 'Editor de Video', type: 'SW', icon: '🎬', problem: '¡Quiero cortar un clip!', clue: 'Falta programa de edición', avatar: '🎥' }
+  ];
+
+  let score = 0;
+  let combo = 1;
+  let best = Number(localStorage.getItem('taller_best') || 0);
+  let solved = 0;
+  let timeLeft = 60;
+  let patience = 100;
+  let currentItem = null;
+  let locked = false;
+  let clockId = null;
+  let patienceId = null;
+
+  document.getElementById('best').textContent = best;
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function updateHUD() {
+    document.getElementById('score').textContent = score;
+    document.getElementById('combo').textContent = 'x' + combo;
+    document.getElementById('timeLeft').textContent = timeLeft;
+    document.getElementById('solved').textContent = solved;
+    if (score > best) {
+      best = score;
+      localStorage.setItem('taller_best', best);
+      document.getElementById('best').textContent = best;
+    }
+  }
+
+  function startGame() {
+    score = 0;
+    combo = 1;
+    solved = 0;
+    timeLeft = 60;
+    locked = false;
+    updateHUD();
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    nextRound();
+
+    clearInterval(clockId);
+    clockId = setInterval(() => {
+      timeLeft--;
+      updateHUD();
+      if (timeLeft <= 0) finishGame();
+    }, 1000);
+  }
+
+  function finishGame() {
+    clearInterval(clockId);
+    clearInterval(patienceId);
+    document.getElementById('gameScreen').style.display = 'none';
+    const box = document.getElementById('startScreen');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="font-size:3.2rem; margin-bottom:8px;">🏆</div>
+      <h2 style="font-size:1.3rem; margin-bottom:6px;">¡Turno Completado!</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">Resolviste <b>${solved}</b> casos y sumaste <b>${score}</b> pts (Récord: <b>${best}</b>).</p>
+      <button class="btn-play" onclick="startGame()">🔄 Jugar Otra Vez</button>
+    `;
+  }
+
+  function nextRound() {
+    locked = false;
+    const pool = catalog.filter(item => !currentItem || item.id !== currentItem.id);
+    currentItem = pool[Math.floor(Math.random() * pool.length)];
+
+    document.getElementById('avatar').textContent = currentItem.avatar;
+    document.getElementById('problemText').textContent = currentItem.problem;
+    document.getElementById('clueText').textContent = currentItem.clue;
+    document.getElementById('feedback').textContent = 'Toca la opción correcta 👇';
+
+    const distractors = shuffle(catalog.filter(x => x.id !== currentItem.id)).slice(0, 5);
+    const choices = shuffle([currentItem, ...distractors]);
+
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    choices.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn ' + (opt.type === 'HW' ? 'hw' : 'sw');
+      btn.innerHTML = `
+        <span class="opt-icon">${opt.icon}</span>
+        <span>${opt.label}</span>
+        <span class="tag ${opt.type === 'HW' ? 'tag-hw' : 'tag-sw'}">${opt.type}</span>
+      `;
+      btn.onclick = () => chooseOption(opt, btn);
+      grid.appendChild(btn);
+    });
+
+    patience = 100;
+    paintPatience();
+    clearInterval(patienceId);
+    patienceId = setInterval(() => {
+      if (locked) return;
+      patience -= 1.5;
+      paintPatience();
+      if (patience <= 0) {
+        combo = 1;
+        updateHUD();
+        document.getElementById('feedback').textContent = '😡 ¡Se le acabó la paciencia! Siguiente cliente...';
+        nextRound();
+      }
+    }, 150);
+  }
+
+  function paintPatience() {
+    const bar = document.getElementById('patienceFill');
+    bar.style.width = Math.max(0, patience) + '%';
+    bar.style.background = patience > 50 ? 'var(--ok)' : patience > 25 ? 'var(--warn)' : 'var(--bad)';
+  }
+
+  function chooseOption(opt, btn) {
+    if (locked) return;
+    if (opt.id === currentItem.id) {
+      locked = true;
+      clearInterval(patienceId);
+      btn.classList.add('correct');
+      solved++;
+      score += 20 * combo;
+      combo = Math.min(combo + 1, 5);
+      updateHUD();
+      document.getElementById('feedback').textContent = `✅ ¡Exacto! ${opt.label} (${opt.type === 'HW' ? 'Hardware' : 'Software'})`;
+      setTimeout(nextRound, 550);
+    } else {
+      btn.classList.add('wrong');
+      combo = 1;
+      patience = Math.max(5, patience - 22);
+      paintPatience();
+      updateHUD();
+      const card = document.getElementById('clientCard');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      document.getElementById('feedback').textContent = `❌ ${opt.label} no resuelve este caso, ¡prueba otra!`;
+    }
+  }
+</script>
+</body>
+</html>
